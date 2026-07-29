@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transparency Center | UnitePay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Page Specific Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9em;
+        }
+
+        .text-blue {
+            color: #2962FF;
+        }
+
+        .bg-blue {
+            background-color: #2962FF;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+
+        /* Header */
+        .page-header {
+            padding: 80px 0 40px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .page-header p {
+            font-size: 18px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+            margin-bottom: 64px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            border: 1px solid #eaeaea;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .metric-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .metric-card .label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        /* Live Feed */
+        .section-header {
+            padding-top: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2962FF;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #2962FF;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(41, 98, 255, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(41, 98, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(41, 98, 255, 0); }
+        }
+
+        .feed-container {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 64px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.02);
+        }
+
+        .feed-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto auto;
+            gap: 16px;
+            padding: 16px 24px;
+            border-bottom: 1px solid #eaeaea;
+            align-items: center;
+            animation: slideDown 0.5s ease-out forwards;
+            background: #fff;
+            transition: background 0.2s;
+        }
+
+        .feed-item:hover {
+            background: #f8f9fa;
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.confirmed {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .status-badge.pending {
+            background: #fef7e0;
+            color: #b06000;
+        }
+
+        .status-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-badge.confirmed .dot { background: #137333; }
+        .status-badge.pending .dot { background: #b06000; }
+
+        /* Tables */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .search-input {
+            padding: 8px 16px;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 300px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .search-input:focus {
+            border-color: #2962FF;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table th, .data-table td {
+            padding: 16px 24px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .data-table th {
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .data-table th:hover {
+            color: #000;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .hash-link {
+            color: #2962FF;
+            text-decoration: none;
+        }
+
+        .hash-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Grid sections */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 64px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.02);
+        }
+
+        .placeholder-chart {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            border: 1px dashed #ccc;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid #eaeaea;
+            padding: 48px 0;
+            margin-top: 64px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .footer-col h4 {
+            color: #000;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .footer-col a:hover {
+            color: #2962FF;
+        }
+        
+        @media (max-width: 768px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            .feed-item {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .feed-item {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .feed-item > span:nth-child(1) { grid-column: 1 / -1; }
+            .feed-item > span:nth-child(3) { grid-column: 1 / -1; }
+            .feed-item > span:nth-child(5) { grid-column: 1 / -1; }
+            .search-input {
+                width: 100%;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+    
+    <div class="container" style="padding-top: 48px;">
+
+    <!-- Live Feed -->
+    <div class="section-header">
+        <h2 class="section-title">Live Donation Feed</h2>
+        <div class="live-indicator">
+            <div class="live-dot"></div>
+            Listening to Network...
+        </div>
+    </div>
+    <div class="feed-container" id="liveFeed">
+        <!-- JS will populate -->
+    </div>
+
+    <!-- Explorer Table -->
+    <div class="section-header" style="margin-top: 64px;">
+        <h2 class="section-title">Transaction Explorer</h2>
+    </div>
+    <div class="card" style="margin-bottom: 64px;">
+        <div class="table-controls">
+            <input type="text" id="txSearch" class="search-input" placeholder="Search by Tx Hash or Address...">
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="data-table" id="txTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Time ↕</th>
+                        <th onclick="sortTable(1)">From ↕</th>
+                        <th onclick="sortTable(2)">To ↕</th>
+                        <th onclick="sortTable(3)">Amount ↕</th>
+                        <th>Memo</th>
+                        <th>TX Hash</th>
+                        <th>Status</th>
+                        <th>Block</th>
+                    </tr>
+                </thead>
+                <tbody id="txBody">
+                    <!-- JS will populate -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Smart Contract Events & Analytics -->
+    <div class="analytics-grid">
+        <div class="card">
+            <div class="section-header">
+                <h2 class="section-title">Smart Contract Events</h2>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Event Log</th>
+                            <th>Contract</th>
+                            <th>Parameters</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-badge confirmed"><div class="dot"></div> DonationReceived</span></td>
+                            <td><a href="#" class="hash-link mono">0x7a2...b9f1</a></td>
+                            <td class="mono">{ donor: "0x...", amount: 500, id: 12 }</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-badge confirmed"><div class="dot"></div> FundsReleased</span></td>
+                            <td><a href="#" class="hash-link mono">0x3f1...c2a9</a></td>
+                            <td class="mono">{ campaignId: 8, amount: 15000, to: "0x..." }</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-badge confirmed"><div class="dot"></div> MilestoneCompleted</span></td>
+                            <td><a href="#" class="hash-link mono">0x9c4...e3d2</a></td>
+                            <td class="mono">{ milestoneId: 3, verifiedBy: "0x..." }</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="section-header">
+                <h2 class="section-title">Top Campaigns</h2>
+            </div>
+            <ul style="list-style:none; padding:0; margin:0; line-height: 2.5;">
+                <li>1. Clean Water Initiative <span style="float:right; font-weight:600; color:#137333;">99/100</span></li>
+                <li>2. Solar for Schools <span style="float:right; font-weight:600; color:#137333;">98/100</span></li>
+                <li>3. Medical Relief Fund <span style="float:right; font-weight:600; color:#137333;">97/100</span></li>
+                <li>4. Refugee Support <span style="float:right; font-weight:600; color:#137333;">95/100</span></li>
+                <li>5. Ocean Cleanup <span style="float:right; font-weight:600; color:#137333;">94/100</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Analytics Charts Placeholder -->
+    <div class="analytics-grid">
+        <div class="card">
+            <div class="section-header">
+                <h2 class="section-title">Donation Volume (30 Days)</h2>
+            </div>
+            <div class="placeholder-chart">
+                [ Chart Render Area - Volume Data ]
+            </div>
+        </div>
+        <div class="card">
+            <div class="section-header">
+                <h2 class="section-title">Global Reach</h2>
+            </div>
+            <div class="placeholder-chart">
+                [ Heatmap Render Area ]
+            </div>
+        </div>
+    </div>
+
+    <!-- Downloadable Reports & Links -->
+    <div class="card" style="margin-bottom: 64px; text-align: center; padding: 40px;">
+        <h2 class="section-title" style="margin-bottom: 16px;">Audit & Reports</h2>
+        <p style="color: #666; margin-bottom: 24px;">Download our monthly transparency reports and third-party smart contract audits.</p>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <a href="#" style="padding: 12px 24px; background: #2962FF; color: white; border-radius: 8px; text-decoration: none; font-weight: 500;">Download Q2 Report (PDF)</a>
+            <a href="#" style="padding: 12px 24px; background: #f8f9fa; color: #000; border: 1px solid #eaeaea; border-radius: 8px; text-decoration: none; font-weight: 500;">View Smart Contract Audit</a>
+            <a href="https://testnet.arcscan.app" target="_blank" style="padding: 12px 24px; background: #f8f9fa; color: #2962FF; border: 1px solid #eaeaea; border-radius: 8px; text-decoration: none; font-weight: 500;">Explore on ArcScan Testnet ↗</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #000; margin-bottom: 16px;">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 24px; height: 24px;">
+                        <rect width="24" height="24" rx="6" fill="#2962FF"/>
+                        <path d="M12 6L18 12L12 18L6 12L12 6Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    UnitePay
+                </div>
+                <p>Global transparent donation platform powered by blockchain.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#">Campaigns</a></li>
+                    <li><a href="#">For NGOs</a></li>
+                    <li><a href="#">Transparency</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">API</a></li>
+                    <li><a href="#">Help Center</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Compliance</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Utils
+    const truncateHash = (hash) => hash.substring(0, 6) + '...' + hash.substring(hash.length - 4);
+    const generateHash = () => '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('');
+    
+    const campaigns = ["Clean Water Initiative", "Solar for Schools", "Medical Relief Fund", "Ocean Cleanup", "Refugee Support", "Forest Conservation"];
+    const countries = ["🇺🇸", "🇬🇧", "🇨🇦", "🇦🇺", "🇩🇪", "🇯🇵", "🇧🇷", "🇮🇳"];
+    const names = ["Anonymous", "Alice S.", "John D.", "Emma W.", "Anonymous", "Tech Corp", "David M.", "Sarah K."];
+    
+    // Live Feed Simulation
+    const liveFeed = document.getElementById('liveFeed');
+    
+    function createFeedItem() {
+        const item = document.createElement('div');
+        item.className = 'feed-item';
+        
+        const donor = names[Math.floor(Math.random() * names.length)];
+        const amount = (Math.random() * 1000 + 10).toFixed(2);
+        const campaign = campaigns[Math.floor(Math.random() * campaigns.length)];
+        const hash = generateHash();
+        const flag = countries[Math.floor(Math.random() * countries.length)];
+        
+        item.innerHTML = `
+            <div style="font-size: 24px;">${flag}</div>
+            <div>
+                <div style="font-weight: 600;">${donor}</div>
+                <div style="font-size: 12px; color: #666;">to ${campaign}</div>
+            </div>
+            <div style="font-weight: 600; color: #2962FF;">$${amount} USDC</div>
+            <a href="https://testnet.arcscan.app/tx/${hash}" target="_blank" class="hash-link mono">${truncateHash(hash)}</a>
+            <div style="color: #666; font-size: 14px;">Just now</div>
+            <div class="status-badge confirmed"><div class="dot"></div> Confirmed</div>
+        `;
+        
+        liveFeed.insertBefore(item, liveFeed.firstChild);
+        
+        if (liveFeed.children.length > 5) {
+            liveFeed.removeChild(liveFeed.lastChild);
+        }
+    }
+    
+    // Initial feed items
+    for(let i=0; i<5; i++) {
+        createFeedItem();
+    }
+    
+    // Start live updates
+    setInterval(createFeedItem, 3500);
+
+    // Explorer Table Data
+    const txBody = document.getElementById('txBody');
+    const tableData = [];
+    
+    for(let i=0; i<15; i++) {
+        const hash = generateHash();
+        const from = generateHash();
+        const to = generateHash();
+        const amount = (Math.random() * 5000 + 50).toFixed(2);
+        const time = new Date(Date.now() - Math.floor(Math.random() * 100000000));
+        const status = Math.random() > 0.1 ? 'confirmed' : 'pending';
+        const block = Math.floor(Math.random() * 10000) + 15000000;
+        
+        tableData.push({ time, from, to, amount, memo: campaigns[i % campaigns.length], hash, status, block });
+    }
+    
+    // Sort table data by time descending initially
+    tableData.sort((a, b) => b.time - a.time);
+
+    function renderTable(data) {
+        txBody.innerHTML = '';
+        data.forEach(tx => {
+            const tr = document.createElement('tr');
+            
+            const timeStr = tx.time.toISOString().replace('T', ' ').substring(0, 19);
+            const statusBadge = tx.status === 'confirmed' 
+                ? '<span class="status-badge confirmed"><div class="dot"></div> Confirmed</span>'
+                : '<span class="status-badge pending"><div class="dot"></div> Pending</span>';
+                
+            tr.innerHTML = `
+                <td style="color:#666">${timeStr}</td>
+                <td><a href="#" class="hash-link mono">${truncateHash(tx.from)}</a></td>
+                <td><a href="#" class="hash-link mono">${truncateHash(tx.to)}</a></td>
+                <td style="font-weight:600">$${tx.amount}</td>
+                <td>${tx.memo}</td>
+                <td><a href="https://testnet.arcscan.app/tx/${tx.hash}" target="_blank" class="hash-link mono">${truncateHash(tx.hash)}</a></td>
+                <td>${statusBadge}</td>
+                <td class="mono">${tx.block}</td>
+            `;
+            txBody.appendChild(tr);
+        });
+    }
+
+    renderTable(tableData);
+
+    // Search functionality
+    document.getElementById('txSearch').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = tableData.filter(tx => 
+            tx.hash.toLowerCase().includes(term) || 
+            tx.from.toLowerCase().includes(term) || 
+            tx.to.toLowerCase().includes(term)
+        );
+        renderTable(filtered);
+    });
+
+    // Sorting functionality
+    let sortAsc = false;
+    window.sortTable = function(colIndex) {
+        sortAsc = !sortAsc;
+        const sorted = [...tableData].sort((a, b) => {
+            let valA, valB;
+            switch(colIndex) {
+                case 0: valA = a.time; valB = b.time; break;
+                case 1: valA = a.from; valB = b.from; break;
+                case 2: valA = a.to; valB = b.to; break;
+                case 3: valA = parseFloat(a.amount); valB = parseFloat(b.amount); break;
+            }
+            if (valA < valB) return sortAsc ? -1 : 1;
+            if (valA > valB) return sortAsc ? 1 : -1;
+            return 0;
+        });
+        renderTable(sorted);
+    }
+</script>
+
+    </div>
+</body>
+</html>
+

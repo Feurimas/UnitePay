@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard — UnitePay</title>
+    <meta name="description" content="Track your donations, view impact analytics, manage payment methods, and download tax receipts on the UnitePay donor dashboard.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16' fill='%232962FF'/%3E%3Cpath d='M18 8c-2 0-3.5 1-4.5 2.5S12 13 12 15c0 3 2 5.5 6 8.5 4-3 6-5.5 6-8.5 0-2-0.5-3-1.5-4.5S20 8 18 8z' fill='white'/%3E%3C/svg%3E">
+    <style>
+        /* ===== Dashboard Layout ===== */
+        .dashboard-layout {
+            display: flex;
+            min-height: calc(100vh - 72px);
+            margin-top: 72px;
+            background: #f8fafc;
+        }
+
+        /* ===== Sidebar ===== */
+        .dash-sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: #fff;
+            border-right: 1px solid #e2e8f0;
+            padding: 1.5rem 0.75rem;
+            position: sticky;
+            top: 72px;
+            height: calc(100vh - 72px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            scrollbar-width: thin;
+        }
+        .dash-sidebar::-webkit-scrollbar { width: 4px; }
+        .dash-sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .sidebar-link:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .sidebar-link.active {
+            background: #eff6ff;
+            color: #2962FF;
+            font-weight: 600;
+        }
+        .sidebar-link svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+        .sidebar-link.active svg { opacity: 1; }
+
+        .sidebar-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 0.75rem 0;
+        }
+
+        /* ===== Main Content ===== */
+        .dash-main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            min-width: 0;
+        }
+
+        /* Welcome Header */
+        .welcome-card {
+            background: linear-gradient(135deg, #2962FF 0%, #448AFF 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+        .welcome-card::after {
+            content: '';
+            position: absolute;
+            bottom: -60%;
+            right: 15%;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+        .welcome-card h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.25rem;
+            position: relative;
+            z-index: 1;
+        }
+        .welcome-card p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+        .wallet-pill {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: #fff;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.25);
+            position: relative;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem;
+            transition: all 0.2s;
+        }
+        .stat-box:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 12px rgba(41,98,255,0.08);
+            transform: translateY(-2px);
+        }
+        .stat-box-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+        .stat-box-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        .stat-box-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Dashboard Section Cards */
+        .dash-section {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .dash-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+        .dash-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Table */
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .dash-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .dash-table td {
+            padding: 0.85rem 1rem;
+            font-size: 0.875rem;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .dash-table tbody tr:hover { background: #fafbff; }
+        .dash-table .tx-hash {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: #2962FF;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+        .dash-table .tx-hash:hover { text-decoration: underline; }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-confirmed { background: #dcfce7; color: #15803d; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+
+        /* Campaign Cards */
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .fav-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.25s;
+        }
+        .fav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        .fav-card-img {
+            width: 100%;
+            height: 120px;
+        }
+        .fav-card-body {
+            padding: 1rem;
+        }
+        .fav-card-body h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+        .fav-card-body p {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+        .fav-card-progress {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .fav-card-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2962FF, #448AFF);
+            border-radius: 3px;
+        }
+        .fav-card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Analytics Chart Area */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            padding: 1rem 0;
+        }
+        .chart-svg {
+            width: 100%;
+            height: auto;
+        }
+        .chart-grid-line {
+            stroke: #e2e8f0;
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+        }
+        .chart-bar {
+            fill: url(#barGradient);
+            rx: 4;
+            ry: 4;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        .chart-bar:hover { opacity: 0.8; }
+        .chart-label {
+            fill: #64748b;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            text-anchor: middle;
+        }
+        .chart-value-label {
+            fill: #0f172a;
+            font-size: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            text-anchor: middle;
+        }
+        .chart-y-label {
+            fill: #94a3b8;
+            font-size: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            text-anchor: end;
+        }
+
+        /* Donut chart */
+        .donut-chart-wrap {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .donut-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+        .donut-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Impact cards */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .impact-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .impact-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+            font-size: 1.5rem;
+        }
+        .impact-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.15rem;
+        }
+        .impact-label {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* Badge grid */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .badge-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem;
+            text-align: center;
+            background: #fafbff;
+            transition: all 0.2s;
+        }
+        .badge-card:hover {
+            border-color: #bfdbfe;
+            transform: translateY(-2px);
+        }
+        .badge-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e0e7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.6rem;
+            font-size: 1.25rem;
+        }
+        .badge-card h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.15rem;
+        }
+        .badge-card p {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        /* Payment method items */
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            transition: border-color 0.2s;
+        }
+        .payment-item:hover { border-color: #bfdbfe; }
+        .payment-info { display: flex; align-items: center; gap: 0.75rem; }
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .payment-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+        .payment-detail {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* Memo items */
+        .memo-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .memo-item:last-child { border-bottom: none; }
+        .memo-meta {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .memo-text {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            background: #f8fafc;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #334155;
+            border-left: 3px solid #2962FF;
+        }
+
+        /* Referral */
+        .referral-box {
+            display: flex;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+        .referral-main { flex: 1; min-width: 0; }
+        .referral-input-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .referral-input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #334155;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            min-width: 0;
+        }
+        .referral-stats {
+            display: flex;
+            gap: 1rem;
+        }
+        .referral-stat {
+            background: #eff6ff;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .referral-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2962FF;
+        }
+        .referral-stat-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 0.1rem;
+        }
+
+        /* Mobile bottom tab bar (shows below 1024px) */
+        .mobile-tab-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            z-index: 900;
+            padding: 0.4rem 0;
+            padding-bottom: env(safe-area-inset-bottom, 0.4rem);
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+        }
+        .mobile-tab-bar-inner {
+            display: flex;
+            justify-content: space-around;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .mobile-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            text-decoration: none;
+            color: #94a3b8;
+            font-size: 0.6rem;
+            font-weight: 500;
+            padding: 0.25rem;
+            border-radius: 8px;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .mobile-tab.active { color: #2962FF; }
+        .mobile-tab svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Table scroll wrapper */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 10px;
+        }
+        .table-scroll::-webkit-scrollbar { height: 4px; }
+        .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1024px) {
+            .dash-sidebar { display: none; }
+            .mobile-tab-bar { display: block; }
+            .dashboard-layout { margin-top: 72px; }
+            .dash-main {
+                padding: 1.25rem;
+                padding-bottom: 80px; /* room for bottom tab bar */
+            }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .fav-grid { grid-template-columns: repeat(2, 1fr); }
+            .impact-grid { grid-template-columns: repeat(3, 1fr); }
+            .badge-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout { margin-top: 64px; }
+            .dash-main { padding: 1rem; padding-bottom: 80px; }
+            .welcome-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.5rem;
+            }
+            .welcome-card h1 { font-size: 1.25rem; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+            .stat-box { padding: 1rem; }
+            .stat-box-value { font-size: 1.25rem; }
+            .fav-grid { grid-template-columns: 1fr; }
+            .impact-grid { grid-template-columns: 1fr 1fr; }
+            .badge-grid { grid-template-columns: repeat(2, 1fr); }
+            .referral-box { flex-direction: column; }
+            .referral-stats { flex-direction: row; }
+            .donut-chart-wrap { flex-direction: column; align-items: flex-start; }
+        }
+
+        @media (max-width: 480px) {
+            .dash-main { padding: 0.75rem; padding-bottom: 80px; }
+            .stats-row { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+            .stat-box { padding: 0.85rem; }
+            .stat-box-value { font-size: 1.1rem; }
+            .stat-box-icon { width: 32px; height: 32px; margin-bottom: 0.5rem; }
+            .impact-grid { grid-template-columns: 1fr; }
+            .badge-grid { grid-template-columns: 1fr 1fr; }
+            .dash-section { padding: 1rem; }
+            .welcome-card { padding: 1.25rem; }
+            .referral-stats { flex-wrap: wrap; }
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff;
+            width: 90%;
+            max-width: 460px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.95) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-box-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-box-body { padding: 1.5rem; }
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .wallet-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+            text-align: left;
+        }
+        .wallet-option:hover {
+            border-color: #2962FF;
+            background: #fafbff;
+        }
+        .wallet-option-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .wallet-option-name { font-weight: 600; font-size: 0.875rem; color: #0f172a; }
+        .wallet-option-desc { font-size: 0.7rem; color: #64748b; }
+
+        @media (max-width: 480px) {
+            .wallet-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Navigation (matches index.html) ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore Campaigns</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency Center</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">📊 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 1.5rem 0;">
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="openWalletModal()">Connect Wallet</button>
+        </div>
+    </div>
+
+    <!-- ===== Dashboard Layout ===== -->
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <a href="#overview" class="sidebar-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Overview
+            </a>
+            <a href="#donations" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v8m-4-4h8"/><circle cx="12" cy="12" r="10"/></svg>
+                Donation History
+            </a>
+            <a href="#favorites" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Favorite Campaigns
+            </a>
+            <a href="#analytics" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Analytics
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="#impact" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Impact Tracking
+            </a>
+            <a href="#rewards" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                Reward Badges
+            </a>
+            <a href="#referrals" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Referral Rewards
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="#payments" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Payment Methods
+            </a>
+            <a href="#receipts" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Tax Receipts
+            </a>
+            <a href="#memos" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Memo History
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-main">
+
+            <!-- Welcome -->
+            <div class="welcome-card" id="overview">
+                <div>
+                    <h1>Welcome back, Alex!</h1>
+                    <p>Here's an overview of your philanthropic impact.</p>
+                </div>
+                <div class="wallet-pill">0x71C7...3E4A</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-box-icon" style="background:#eff6ff; color:#2962FF;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="stat-box-value">$4,250</div>
+                    <div class="stat-box-label">Total Donated</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-icon" style="background:#fef3c7; color:#d97706;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </div>
+                    <div class="stat-box-value">23</div>
+                    <div class="stat-box-label">Campaigns Supported</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-icon" style="background:#dcfce7; color:#16a34a;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="stat-box-value">94</div>
+                    <div class="stat-box-label">Impact Score</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-icon" style="background:#fce7f3; color:#db2777;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="stat-box-value">1,250</div>
+                    <div class="stat-box-label">Reward Points</div>
+                </div>
+            </div>
+
+            <!-- Recent Donations -->
+            <div class="dash-section" id="donations">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Recent Donations</h2>
+                    <button class="btn btn-sm btn-outline" style="padding:6px 14px; font-size:0.8rem; border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Export CSV</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Campaign</th>
+                                <th>Amount</th>
+                                <th>Memo</th>
+                                <th>TX Hash</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Jul 28, 2026</td>
+                                <td>Clean Water Initiative</td>
+                                <td><strong>$150.00</strong></td>
+                                <td style="color:#64748b;">For the new wells</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x8f3a...4b21</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jul 21, 2026</td>
+                                <td>Global Education Fund</td>
+                                <td><strong>$50.00</strong></td>
+                                <td style="color:#64748b;">Monthly contribution</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x3ac1...9c1d</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jul 14, 2026</td>
+                                <td>Disaster Relief Fund</td>
+                                <td><strong>$200.00</strong></td>
+                                <td style="color:#64748b;">Emergency support</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x9ef2...2a7f</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jul 05, 2026</td>
+                                <td>Wildlife Conservation</td>
+                                <td><strong>$75.00</strong></td>
+                                <td style="color:#64748b;">Save the rhinos</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x1b7e...8e4c</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jun 28, 2026</td>
+                                <td>Clean Water Initiative</td>
+                                <td><strong>$150.00</strong></td>
+                                <td style="color:#64748b;">Monthly contribution</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x5c9d...6d92</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jun 20, 2026</td>
+                                <td>Local Food Bank</td>
+                                <td><strong>$100.00</strong></td>
+                                <td style="color:#64748b;">Holiday meals</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x7d4f...3f1a</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jun 10, 2026</td>
+                                <td>Reforestation Project</td>
+                                <td><strong>$50.00</strong></td>
+                                <td style="color:#64748b;">Planting trees</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x2fb3...5e8b</a></td>
+                                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jun 01, 2026</td>
+                                <td>Global Education Fund</td>
+                                <td><strong>$50.00</strong></td>
+                                <td style="color:#64748b;">Monthly contribution</td>
+                                <td><a href="https://testnet.arcscan.app" class="tx-hash" target="_blank">0x4a82...1c7e</a></td>
+                                <td><span class="status-pill status-pending">● Pending</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Favorite Campaigns -->
+            <div class="dash-section" id="favorites">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Favorite Campaigns</h2>
+                    <a href="explore.html" class="btn btn-sm btn-ghost" style="font-size:0.85rem; color:#2962FF;">Browse All →</a>
+                </div>
+                <div class="fav-grid">
+                    <div class="fav-card">
+                        <div class="fav-card-img" style="background: linear-gradient(135deg, #2962FF, #4fc3f7);"></div>
+                        <div class="fav-card-body">
+                            <h4>Clean Water Initiative</h4>
+                            <p>Providing sustainable clean water solutions to rural communities across Africa.</p>
+                            <div class="fav-card-progress"><div class="fav-card-progress-fill" style="width:72%;"></div></div>
+                            <div class="fav-card-meta">
+                                <span>$36,000 / $50,000</span>
+                                <span>847 donors</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fav-card">
+                        <div class="fav-card-img" style="background: linear-gradient(135deg, #10b981, #34d399);"></div>
+                        <div class="fav-card-body">
+                            <h4>Global Education Fund</h4>
+                            <p>Supporting education for underprivileged children worldwide.</p>
+                            <div class="fav-card-progress"><div class="fav-card-progress-fill" style="width:58%;"></div></div>
+                            <div class="fav-card-meta">
+                                <span>$29,000 / $50,000</span>
+                                <span>612 donors</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fav-card">
+                        <div class="fav-card-img" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);"></div>
+                        <div class="fav-card-body">
+                            <h4>Wildlife Conservation</h4>
+                            <p>Protecting endangered species and their natural habitats globally.</p>
+                            <div class="fav-card-progress"><div class="fav-card-progress-fill" style="width:41%;"></div></div>
+                            <div class="fav-card-meta">
+                                <span>$12,300 / $30,000</span>
+                                <span>324 donors</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section with Real Charts -->
+            <div class="dash-section" id="analytics">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Donation Analytics</h2>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-sm" style="padding:5px 12px; font-size:0.75rem; background:#eff6ff; color:#2962FF; border-radius:8px; font-weight:600;" onclick="setChartRange('6m')">6 Months</button>
+                        <button class="btn btn-sm" style="padding:5px 12px; font-size:0.75rem; background:#f1f5f9; color:#64748b; border-radius:8px; font-weight:500;" onclick="setChartRange('1y')">1 Year</button>
+                        <button class="btn btn-sm" style="padding:5px 12px; font-size:0.75rem; background:#f1f5f9; color:#64748b; border-radius:8px; font-weight:500;" onclick="setChartRange('all')">All Time</button>
+                    </div>
+                </div>
+
+                <!-- Monthly Donations Bar Chart -->
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-size:0.9rem; font-weight:600; color:#334155; margin-bottom:0.75rem;">Monthly Donations (USDC)</h3>
+                    <div class="chart-container">
+                        <svg class="chart-svg" viewBox="0 0 700 280" id="barChart">
+                            <defs>
+                                <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2962FF"/>
+                                    <stop offset="100%" stop-color="#448AFF"/>
+                                </linearGradient>
+                                <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#2962FF"/>
+                                    <stop offset="100%" stop-color="#448AFF"/>
+                                </linearGradient>
+                                <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2962FF" stop-opacity="0.15"/>
+                                    <stop offset="100%" stop-color="#2962FF" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Y-axis labels -->
+                            <text class="chart-y-label" x="45" y="25">$800</text>
+                            <text class="chart-y-label" x="45" y="75">$600</text>
+                            <text class="chart-y-label" x="45" y="125">$400</text>
+                            <text class="chart-y-label" x="45" y="175">$200</text>
+                            <text class="chart-y-label" x="45" y="225">$0</text>
+                            <!-- Grid lines -->
+                            <line class="chart-grid-line" x1="55" y1="20" x2="690" y2="20"/>
+                            <line class="chart-grid-line" x1="55" y1="70" x2="690" y2="70"/>
+                            <line class="chart-grid-line" x1="55" y1="120" x2="690" y2="120"/>
+                            <line class="chart-grid-line" x1="55" y1="170" x2="690" y2="170"/>
+                            <line x1="55" y1="220" x2="690" y2="220" stroke="#e2e8f0" stroke-width="1"/>
+                            <!-- Bars -->
+                            <rect class="chart-bar" x="75" y="140" width="52" height="80"/>
+                            <rect class="chart-bar" x="155" y="95" width="52" height="125"/>
+                            <rect class="chart-bar" x="235" y="120" width="52" height="100"/>
+                            <rect class="chart-bar" x="315" y="60" width="52" height="160"/>
+                            <rect class="chart-bar" x="395" y="45" width="52" height="175"/>
+                            <rect class="chart-bar" x="475" y="70" width="52" height="150"/>
+                            <rect class="chart-bar" x="555" y="20" width="52" height="200"/>
+                            <rect class="chart-bar" x="635" y="105" width="52" height="115" opacity="0.5" style="fill:#94a3b8;"/>
+                            <!-- Value labels -->
+                            <text class="chart-value-label" x="101" y="134">$320</text>
+                            <text class="chart-value-label" x="181" y="89">$500</text>
+                            <text class="chart-value-label" x="261" y="114">$400</text>
+                            <text class="chart-value-label" x="341" y="54">$640</text>
+                            <text class="chart-value-label" x="421" y="39">$700</text>
+                            <text class="chart-value-label" x="501" y="64">$600</text>
+                            <text class="chart-value-label" x="581" y="14">$800</text>
+                            <text class="chart-value-label" x="661" y="99" fill="#94a3b8">$460</text>
+                            <!-- X-axis labels -->
+                            <text class="chart-label" x="101" y="248">Jan</text>
+                            <text class="chart-label" x="181" y="248">Feb</text>
+                            <text class="chart-label" x="261" y="248">Mar</text>
+                            <text class="chart-label" x="341" y="248">Apr</text>
+                            <text class="chart-label" x="421" y="248">May</text>
+                            <text class="chart-label" x="501" y="248">Jun</text>
+                            <text class="chart-label" x="581" y="248">Jul</text>
+                            <text class="chart-label" x="661" y="248" fill="#94a3b8">Aug*</text>
+                            <!-- Projected label -->
+                            <text x="661" y="265" fill="#94a3b8" font-size="8" text-anchor="middle" font-family="Inter" font-style="italic">projected</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Two-column: Donut + Line -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                    <!-- Category Breakdown Donut -->
+                    <div style="background:#f8fafc; border-radius:14px; padding:1.25rem; border:1px solid #e2e8f0;">
+                        <h3 style="font-size:0.9rem; font-weight:600; color:#334155; margin-bottom:1rem;">Donation by Category</h3>
+                        <div class="donut-chart-wrap">
+                            <svg width="140" height="140" viewBox="0 0 140 140">
+                                <circle cx="70" cy="70" r="55" fill="none" stroke="#e2e8f0" stroke-width="20"/>
+                                <!-- Water: 35% -->
+                                <circle cx="70" cy="70" r="55" fill="none" stroke="#2962FF" stroke-width="20"
+                                    stroke-dasharray="121 225" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                                <!-- Education: 25% -->
+                                <circle cx="70" cy="70" r="55" fill="none" stroke="#10b981" stroke-width="20"
+                                    stroke-dasharray="86.4 259.6" stroke-dashoffset="-121" transform="rotate(-90 70 70)"/>
+                                <!-- Emergency: 20% -->
+                                <circle cx="70" cy="70" r="55" fill="none" stroke="#f59e0b" stroke-width="20"
+                                    stroke-dasharray="69.1 276.9" stroke-dashoffset="-207.4" transform="rotate(-90 70 70)"/>
+                                <!-- Other: 20% -->
+                                <circle cx="70" cy="70" r="55" fill="none" stroke="#8b5cf6" stroke-width="20"
+                                    stroke-dasharray="69.1 276.9" stroke-dashoffset="-276.5" transform="rotate(-90 70 70)"/>
+                                <text x="70" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a" font-family="Inter">$4,250</text>
+                                <text x="70" y="82" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter">Total</text>
+                            </svg>
+                            <div class="donut-legend">
+                                <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#2962FF;"></span>Water & Sanitation (35%)</div>
+                                <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#10b981;"></span>Education (25%)</div>
+                                <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#f59e0b;"></span>Emergency Relief (20%)</div>
+                                <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#8b5cf6;"></span>Wildlife & Climate (20%)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cumulative Line Chart -->
+                    <div style="background:#f8fafc; border-radius:14px; padding:1.25rem; border:1px solid #e2e8f0;">
+                        <h3 style="font-size:0.9rem; font-weight:600; color:#334155; margin-bottom:1rem;">Cumulative Giving</h3>
+                        <svg class="chart-svg" viewBox="0 0 320 180">
+                            <!-- Grid -->
+                            <line x1="30" y1="20" x2="310" y2="20" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="30" y1="55" x2="310" y2="55" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="30" y1="90" x2="310" y2="90" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="30" y1="125" x2="310" y2="125" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="30" y1="155" x2="310" y2="155" stroke="#e2e8f0" stroke-width="1"/>
+                            <!-- Y labels -->
+                            <text x="26" y="24" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter">$4k</text>
+                            <text x="26" y="59" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter">$3k</text>
+                            <text x="26" y="94" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter">$2k</text>
+                            <text x="26" y="129" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter">$1k</text>
+                            <text x="26" y="159" fill="#94a3b8" font-size="9" text-anchor="end" font-family="Inter">$0</text>
+                            <!-- Area fill -->
+                            <path d="M50 145 L90 130 L130 118 L170 95 L210 72 L250 50 L290 25 L290 155 L50 155 Z" fill="url(#areaGradient)"/>
+                            <!-- Line -->
+                            <polyline points="50,145 90,130 130,118 170,95 210,72 250,50 290,25" fill="none" stroke="url(#lineGradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Dots -->
+                            <circle cx="50" cy="145" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="90" cy="130" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="130" cy="118" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="170" cy="95" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="210" cy="72" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="250" cy="50" r="3.5" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <circle cx="290" cy="25" r="4" fill="#2962FF" stroke="#fff" stroke-width="2"/>
+                            <!-- X labels -->
+                            <text x="50" y="172" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="Inter">Jan</text>
+                            <text x="130" y="172" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="Inter">Mar</text>
+                            <text x="210" y="172" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="Inter">May</text>
+                            <text x="290" y="172" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="Inter">Jul</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Tracking -->
+            <div class="dash-section" id="impact">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Impact Tracking</h2>
+                </div>
+                <div class="impact-grid">
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#e0f2fe;">💧</div>
+                        <div class="impact-number">50+</div>
+                        <div class="impact-label">People with clean water</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#dcfce7;">📚</div>
+                        <div class="impact-number">3</div>
+                        <div class="impact-label">Months of education funded</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#fef3c7;">🌳</div>
+                        <div class="impact-number">100</div>
+                        <div class="impact-label">Native trees planted</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#fce7f3;">🍽️</div>
+                        <div class="impact-number">200</div>
+                        <div class="impact-label">Meals provided</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#ede9fe;">🦏</div>
+                        <div class="impact-number">2</div>
+                        <div class="impact-label">Species conservation programs</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-icon" style="background:#e0f2fe;">🏥</div>
+                        <div class="impact-number">15</div>
+                        <div class="impact-label">Medical kits delivered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reward Badges -->
+            <div class="dash-section" id="rewards">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Reward Badges</h2>
+                </div>
+                <div class="badge-grid">
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#dcfce7;">✓</div>
+                        <h4>Verified Donor</h4>
+                        <p>Completed KYC verification</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#fef3c7;">🎯</div>
+                        <h4>First $100</h4>
+                        <p>Milestone reached</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#e0e7ff;">🌟</div>
+                        <h4>10 Campaigns</h4>
+                        <p>Broad impact achieved</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#fce7f3;">👑</div>
+                        <h4>Top 5% Contributor</h4>
+                        <p>This month</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#ede9fe;">🔗</div>
+                        <h4>On-chain Pioneer</h4>
+                        <p>First blockchain donation</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#e0f2fe;">🌍</div>
+                        <h4>Global Giver</h4>
+                        <p>Donated to 5+ countries</p>
+                    </div>
+                    <div class="badge-card">
+                        <div class="badge-card-icon" style="background:#dcfce7;">📅</div>
+                        <h4>Monthly Hero</h4>
+                        <p>3+ months recurring</p>
+                    </div>
+                    <div class="badge-card" style="border-style:dashed; opacity:0.5;">
+                        <div class="badge-card-icon" style="background:#f1f5f9;">🔒</div>
+                        <h4>$10K Club</h4>
+                        <p>Locked — donate $10K total</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Referral Rewards -->
+            <div class="dash-section" id="referrals">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Referral Rewards</h2>
+                </div>
+                <p style="color:#475569; font-size:0.875rem; margin-bottom:1rem;">Share your referral link to earn points when friends donate through UnitePay.</p>
+                <div class="referral-box">
+                    <div class="referral-main">
+                        <div class="referral-input-row">
+                            <input class="referral-input" type="text" value="https://unitepay.io/ref/alex123" readonly id="referralLink">
+                            <button class="btn btn-primary" style="padding:0 1.25rem; border-radius:10px; white-space:nowrap;" onclick="copyReferral()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="referral-stats">
+                        <div class="referral-stat">
+                            <div class="referral-stat-value">12</div>
+                            <div class="referral-stat-label">Friends Invited</div>
+                        </div>
+                        <div class="referral-stat">
+                            <div class="referral-stat-value">$340</div>
+                            <div class="referral-stat-label">Donations via Referral</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="dash-section" id="payments">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Payment Methods</h2>
+                    <button class="btn btn-sm btn-outline" style="padding:6px 14px; font-size:0.8rem; border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">+ Add Method</button>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                    <div class="payment-item">
+                        <div class="payment-info">
+                            <div class="payment-icon" style="background:#F6851B15;">🦊</div>
+                            <div>
+                                <div class="payment-name">MetaMask (Default)</div>
+                                <div class="payment-detail">Connected Wallet · 0x71C...3E4A</div>
+                            </div>
+                        </div>
+                        <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:20px; font-weight:600;">Connected</span>
+                    </div>
+                    <div class="payment-item">
+                        <div class="payment-info">
+                            <div class="payment-icon" style="background:#1a1f7120;">💳</div>
+                            <div>
+                                <div class="payment-name">Visa ending in 4242</div>
+                                <div class="payment-detail">Credit Card · Expires 12/28</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-ghost" style="font-size:0.8rem; color:#64748b;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button>
+                    </div>
+                    <div class="payment-item">
+                        <div class="payment-info">
+                            <div class="payment-icon" style="background:#0066cc15;">🏦</div>
+                            <div>
+                                <div class="payment-name">Chase Checking</div>
+                                <div class="payment-detail">Bank Account · ending in 8901</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-ghost" style="font-size:0.8rem; color:#64748b;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Receipts -->
+            <div class="dash-section" id="receipts">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Tax Receipts</h2>
+                </div>
+                <p style="color:#475569; font-size:0.875rem; margin-bottom:1rem;">Download your annual consolidated tax receipts for your records.</p>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="display:flex; align-items:center; gap:0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download 2026 Receipt
+                    </button>
+                    <button class="btn btn-secondary" style="display:flex; align-items:center; gap:0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        2025 Receipt
+                    </button>
+                    <button class="btn btn-secondary" style="display:flex; align-items:center; gap:0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        2024 Receipt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Memo History -->
+            <div class="dash-section" id="memos">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Memo History</h2>
+                </div>
+                <p style="color:#475569; font-size:0.875rem; margin-bottom:1rem;">Your on-chain transparency messages attached to donations.</p>
+                <div>
+                    <div class="memo-item">
+                        <div class="memo-meta">
+                            <span>Jul 28, 2026</span>
+                            <span style="color:#cbd5e1;">·</span>
+                            <span>Clean Water Initiative</span>
+                            <span style="color:#cbd5e1;">·</span>
+                            <a href="https://testnet.arcscan.app" class="tx-hash" target="_blank" style="font-size:0.75rem;">0x8f3a...4b21</a>
+                        </div>
+                        <div class="memo-text">"For the new wells in region A. Keep up the good work!"</div>
+                    </div>
+                    <div class="memo-item">
+                        <div class="memo-meta">
+                            <span>Jul 21, 2026</span>
+                            <span style="color:#cbd5e1;">·</span>
+                            <span>Global Education Fund</span>
+                        </div>
+                        <div class="memo-text">"Monthly contribution for textbook supplies."</div>
+                    </div>
+                    <div class="memo-item">
+                        <div class="memo-meta">
+                            <span>Jul 14, 2026</span>
+                            <span style="color:#cbd5e1;">·</span>
+                            <span>Disaster Relief Fund</span>
+                        </div>
+                        <div class="memo-text">"Emergency support for hurricane victims. Stay strong!"</div>
+                    </div>
+                    <div class="memo-item">
+                        <div class="memo-meta">
+                            <span>Jul 05, 2026</span>
+                            <span style="color:#cbd5e1;">·</span>
+                            <span>Wildlife Conservation</span>
+                        </div>
+                        <div class="memo-text">"Save the rhinos 🦏 — every dollar counts."</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== Mobile Bottom Tab Bar ===== -->
+    <div class="mobile-tab-bar">
+        <div class="mobile-tab-bar-inner">
+            <a href="#overview" class="mobile-tab active" onclick="scrollToSection(event,'overview')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Overview
+            </a>
+            <a href="#donations" class="mobile-tab" onclick="scrollToSection(event,'donations')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v8m-4-4h8"/><circle cx="12" cy="12" r="10"/></svg>
+                History
+            </a>
+            <a href="#analytics" class="mobile-tab" onclick="scrollToSection(event,'analytics')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Analytics
+            </a>
+            <a href="#impact" class="mobile-tab" onclick="scrollToSection(event,'impact')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Impact
+            </a>
+            <a href="#payments" class="mobile-tab" onclick="scrollToSection(event,'payments')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Payments
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== Wallet Connect Modal ===== -->
+    <div class="modal-overlay" id="walletModal">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <div>
+                    <h3 style="font-size:1.1rem; font-weight:700; color:#0f172a;">Connect Wallet</h3>
+                    <p style="font-size:0.8rem; color:#64748b;">Choose your wallet provider</p>
+                </div>
+                <button onclick="closeWalletModal()" style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; background:#f8fafc; border:1px solid #e2e8f0; color:#475569; transition:all 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-box-body">
+                <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:0.85rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.65rem;">
+                    <span class="network-dot"></span>
+                    <div>
+                        <div style="font-size:0.85rem; font-weight:600; color:#0f172a;">ARC Testnet</div>
+                        <div style="font-size:0.7rem; color:#64748b;">Chain ID: 5042002 · rpc.testnet.arc.io</div>
+                    </div>
+                </div>
+
+                <div class="wallet-grid">
+                    <button class="wallet-option" onclick="connectWallet('metamask')">
+                        <div class="wallet-option-icon" style="background:#F6851B15;">🦊</div>
+                        <div>
+                            <div class="wallet-option-name">MetaMask</div>
+                            <div class="wallet-option-desc">Popular</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('phantom')">
+                        <div class="wallet-option-icon" style="background:#AB9FF215;">👻</div>
+                        <div>
+                            <div class="wallet-option-name">Phantom</div>
+                            <div class="wallet-option-desc">Multi-chain</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('rabby')">
+                        <div class="wallet-option-icon" style="background:#7C7AF015;">🐰</div>
+                        <div>
+                            <div class="wallet-option-name">Rabby</div>
+                            <div class="wallet-option-desc">Security First</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('coinbase')">
+                        <div class="wallet-option-icon" style="background:#0052FF15;">🔵</div>
+                        <div>
+                            <div class="wallet-option-name">Coinbase</div>
+                            <div class="wallet-option-desc">Easy Setup</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('walletconnect')">
+                        <div class="wallet-option-icon" style="background:#3B99FC15;">🔗</div>
+                        <div>
+                            <div class="wallet-option-name">WalletConnect</div>
+                            <div class="wallet-option-desc">QR Scan</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('trust')">
+                        <div class="wallet-option-icon" style="background:#3375BB15;">🛡️</div>
+                        <div>
+                            <div class="wallet-option-name">Trust Wallet</div>
+                            <div class="wallet-option-desc">Mobile</div>
+                        </div>
+                    </button>
+                </div>
+
+                <p style="margin-top:1.25rem; text-align:center; font-size:0.7rem; color:#94a3b8;">By connecting, you agree to our Terms of Service and Privacy Policy</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" style="position:fixed; bottom:80px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+        // ======= ARC Network Configuration =======
+        const ARC_TESTNET = {
+            chainId: '0x4CF3D2',
+            chainName: 'Arc Testnet',
+            nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 },
+            rpcUrls: ['https://rpc.testnet.arc.io'],
+            blockExplorerUrls: ['https://testnet.arcscan.app']
+        };
+
+        let walletConnected = false;
+        let currentAccount = null;
+      localStorage.removeItem('unitePay_wallet');
+
+        // ======= Wallet Modal =======
+        function openWalletModal() {
+            document.getElementById('walletModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeWalletModal() {
+            document.getElementById('walletModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('walletModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWalletModal();
+        });
+
+        async function connectWallet(provider) {
+            try {
+                let ethereum = window.ethereum;
+                if (provider === 'metamask' && ethereum && ethereum.providers) {
+                    ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum;
+                }
+                if (!ethereum) {
+                    showToast('No wallet detected. Please install a browser wallet extension.', 'warning');
+                    return;
+                }
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                if (accounts.length > 0) {
+                    currentAccount = accounts[0];
+          localStorage.setItem('unitePay_wallet', currentAccount);
+                    walletConnected = true;
+                    // Switch to ARC Testnet
+                    try {
+                        await ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: ARC_TESTNET.chainId }]
+                        });
+                    } catch (switchError) {
+                        if (switchError.code === 4902) {
+                            await ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [ARC_TESTNET]
+                            });
+                        }
+                    }
+                    updateWalletUI();
+                    closeWalletModal();
+                    showToast('Wallet connected successfully!', 'success');
+                }
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                showToast('Failed to connect wallet. Please try again.', 'error');
+            }
+        }
+
+        function updateWalletUI() {
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn && walletConnected && currentAccount) {
+                const short = currentAccount.slice(0, 6) + '...' + currentAccount.slice(-4);
+                btn.innerHTML = `<span class="network-dot" style="width:6px;height:6px;"></span> ${short}`;
+                btn.style.background = '#0f172a';
+                btn.onclick = () => { if(confirm("Disconnect wallet?")) disconnectWallet(); };
+                // Update welcome card wallet pill
+                const pill = document.querySelector('.wallet-pill');
+                if (pill) pill.textContent = short;
+            }
+        }
+
+        function disconnectWallet() {
+            walletConnected = false;
+            currentAccount = null;
+      localStorage.removeItem('unitePay_wallet');
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn) {
+                btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> Connect Wallet`;
+                btn.style.background = '';
+                btn.onclick = openWalletModal;
+            }
+            const pill = document.querySelector('.wallet-pill');
+            if (pill) pill.textContent = '0x71C7...3E4A';
+            showToast('Wallet disconnected.', 'info');
+        }
+
+        // ======= Toast Notifications =======
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = { success: '#10b981', error: '#ef4444', warning: '#f59e0b', info: '#2962FF' };
+            const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+            toast.style.cssText = `background:#fff; padding:12px 18px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); border-left:4px solid ${colors[type] || colors.info}; display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#334155; animation:modalIn 0.3s ease; min-width:280px;`;
+            toast.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:${colors[type]}15;color:${colors[type]};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">${icons[type]}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ======= Mobile Menu =======
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobileMenuBtn');
+            const nav = document.getElementById('mobileNav');
+            btn.classList.toggle('active');
+            nav.classList.toggle('active');
+            document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : '';
+        }
+
+        // ======= Navbar Scroll Effect =======
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+        });
+
+        // ======= Sidebar Scroll Spy & Smooth Scroll =======
+        const allSidebarLinks = document.querySelectorAll('.dash-sidebar .sidebar-link');
+        const allSections = document.querySelectorAll('[id]');
+        const sectionIds = ['overview','donations','favorites','analytics','impact','rewards','referrals','payments','receipts','memos'];
+
+        allSidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').slice(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Scroll spy (on window scroll since main is not a scroll container here)
+        function updateActiveSection() {
+            let current = 'overview';
+            sectionIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top <= 120) {
+                        current = id;
+                    }
+                }
+            });
+            allSidebarLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+            // Also update mobile tab bar
+            document.querySelectorAll('.mobile-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('href') === '#' + current);
+            });
+        }
+        window.addEventListener('scroll', updateActiveSection);
+
+        // Mobile tab scroll
+        function scrollToSection(e, id) {
+            e.preventDefault();
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ======= Copy Referral =======
+        function copyReferral() {
+            const input = document.getElementById('referralLink');
+            input.select();
+            document.execCommand('copy');
+            showToast('Referral link copied!', 'success');
+        }
+
+        // ======= Chart Range Toggle (visual) =======
+        function setChartRange(range) {
+            // Toggle button styles
+            const btns = document.querySelectorAll('#analytics .dash-section-header .btn');
+            btns.forEach(b => { b.style.background = '#f1f5f9'; b.style.color = '#64748b'; b.style.fontWeight = '500'; });
+            event.target.style.background = '#eff6ff';
+            event.target.style.color = '#2962FF';
+            event.target.style.fontWeight = '600';
+        }
+    </script>
+
+    <!-- Web3 Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/web3.js"></script>
+    <script>
+        // Initialize Web3 automatically if wallet is already connected
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.ethereum) {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    await window.UnitePayWeb3.initWeb3();
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

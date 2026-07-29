@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Campaigns - UnitePay</title>
+    <meta name="description" content="Discover and support transparent, blockchain-verified campaigns on UnitePay.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Inline styles specifically for explore page to ensure it works even if styles.css is missing some parts -->
+    <style>
+        :root {
+            --primary: #2962FF;
+            --primary-hover: #1E4ED8;
+            --text-main: #111827;
+            --text-secondary: #4B5563;
+            --bg-light: #F3F4F6;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-white);
+            line-height: 1.5;
+        }
+
+        /* Header & Search */
+        .explore-header {
+            padding-top: 200px;
+            padding-bottom: 50px;
+            text-align: center;
+            background: linear-gradient(to bottom, #F9FAFB, #FFFFFF);
+        }
+
+        .explore-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .explore-header p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .search-bar {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Filters */
+        .filter-section {
+            padding: 0 5% 2rem;
+        }
+
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .chip {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .advanced-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .filter-dropdown {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.875rem;
+            cursor: pointer;
+            outline: none;
+            min-width: 150px;
+        }
+        
+        .filter-dropdown:focus {
+            border-color: var(--primary);
+        }
+
+        /* Campaign Grid */
+        .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 2rem 5% 4rem;
+        }
+
+        .campaign-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-image-wrap {
+            position: relative;
+            height: 200px;
+            background-color: var(--bg-light);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-badges {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            color: var(--text-main);
+        }
+
+        .badge.verified {
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .card-location {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .progress-section {
+            margin-top: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .raised-amount {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background-color: var(--bg-light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+        
+        .donor-count {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .card-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .btn-donate {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .campaign-card:hover .btn-donate {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            padding-bottom: 4rem;
+        }
+        
+        .page-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-main);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .page-item:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .page-item.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #FAFAFA;
+            border-top: 1px solid var(--border);
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h3 {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+        <!-- ===== Navigation (matches index.html) ===== -->
+        <!-- ===== Navigation (matches index.html) ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="explore-header">
+        <h1>Explore Campaigns</h1>
+        <p>Discover verified causes worldwide. Your transparent donation can make a lasting impact today.</p>
+        
+        <div class="search-container">
+            <div class="search-bar">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search campaigns, charities, or keywords...">
+            </div>
+            <button class="btn btn-primary" onclick="filterCampaigns()">Search</button>
+        </div>
+    </header>
+
+    <!-- Filters Section -->
+    <section class="filter-section">
+        <div class="category-chips" id="categoryFilters">
+            <button class="chip active" data-category="All">All</button>
+            <button class="chip" data-category="Medical">Medical</button>
+            <button class="chip" data-category="Education">Education</button>
+            <button class="chip" data-category="Emergency Relief">Emergency Relief</button>
+            <button class="chip" data-category="Climate">Climate</button>
+            <button class="chip" data-category="Animals">Animals</button>
+            <button class="chip" data-category="Community">Community</button>
+            <button class="chip" data-category="Disaster Recovery">Disaster Recovery</button>
+            <button class="chip" data-category="Refugees">Refugees</button>
+            <button class="chip" data-category="Children">Children</button>
+            <button class="chip" data-category="Innovation">Innovation</button>
+            <button class="chip" data-category="Personal">Personal</button>
+            <button class="chip" data-category="Verified Organizations">Verified Organizations</button>
+        </div>
+
+        <div class="advanced-filters">
+            <select class="filter-dropdown">
+                <option value="">Country (All)</option>
+                <option value="Global">Global</option>
+                <option value="US">United States</option>
+                <option value="UK">United Kingdom</option>
+                <option value="Turkey">Turkey</option>
+                <option value="Syria">Syria</option>
+                <option value="Kenya">Kenya</option>
+            </select>
+            
+            <select class="filter-dropdown">
+                <option value="">Urgency Level</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="normal">Normal</option>
+            </select>
+            
+            <select class="filter-dropdown">
+                <option value="">Donation Goal</option>
+                <option value="0-10k">Under $10k</option>
+                <option value="10k-50k">$10k - $50k</option>
+                <option value="50k-100k">$50k - $100k</option>
+                <option value="100k+">$100k+</option>
+            </select>
+
+            <select class="filter-dropdown">
+                <option value="">Progress</option>
+                <option value="near-goal">Near Goal (>80%)</option>
+                <option value="halfway">Halfway (>50%)</option>
+                <option value="just-started">Just Started (<20%)</option>
+            </select>
+            
+            <select class="filter-dropdown">
+                <option value="">Blockchain Status</option>
+                <option value="verified">Verified Smart Contract</option>
+                <option value="audited">Audited</option>
+            </select>
+            
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; user-select: none;">
+                <input type="checkbox" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                Wallet Verified
+            </label>
+        </div>
+    </section>
+
+    <!-- Campaign Grid -->
+    <main class="campaign-grid" id="campaignGrid">
+        <!-- Card 1 -->
+        <a href="campaign.html" class="campaign-card" data-category="Emergency Relief">
+            <div class="card-image-wrap">
+                <img src="images/earthquake-rescue.jpg" alt="Earthquake Rescue" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Emergency Relief</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇹🇷 Turkey & Syria</div>
+                <h3 class="card-title">Earthquake Emergency Rescue Fund</h3>
+                <p class="card-desc">Providing immediate food, shelter, and medical supplies to families affected by the recent devastating earthquake.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$450,200 raised</span>
+                        <span class="goal-amount">of $500,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 90%;"></div>
+                    </div>
+                    <div class="donor-count">12,405 donors • 90% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="campaign.html" class="campaign-card" data-category="Medical">
+            <div class="card-image-wrap">
+                <img src="images/healthcare-aid.jpg" alt="Healthcare Aid" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Medical</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🌍 Global South</div>
+                <h3 class="card-title">Essential Medicines for Rural Clinics</h3>
+                <p class="card-desc">Supplying basic antibiotics and essential medicines to remote healthcare facilities lacking reliable supply chains.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$24,500 raised</span>
+                        <span class="goal-amount">of $50,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 49%;"></div>
+                    </div>
+                    <div class="donor-count">842 donors • 49% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="campaign.html" class="campaign-card" data-category="Education">
+            <div class="card-image-wrap">
+                <img src="images/education-children.jpg" alt="Education for Children" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Education</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇰🇪 Kenya</div>
+                <h3 class="card-title">Digital Classrooms Project</h3>
+                <p class="card-desc">Equipping 50 rural schools with solar-powered tablets and internet connectivity to bridge the digital divide.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$89,000 raised</span>
+                        <span class="goal-amount">of $120,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 74%;"></div>
+                    </div>
+                    <div class="donor-count">3,120 donors • 74% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 4 -->
+        <a href="campaign.html" class="campaign-card" data-category="Disaster Recovery">
+            <div class="card-image-wrap">
+                <img src="images/disaster-relief.jpg" alt="Disaster Relief" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Disaster Recovery</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇵🇭 Philippines</div>
+                <h3 class="card-title">Typhoon Rebuilding Fund</h3>
+                <p class="card-desc">Rebuilding homes and infrastructure destroyed by Typhoon Noru using sustainable and resilient materials.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$15,200 raised</span>
+                        <span class="goal-amount">of $100,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 15%;"></div>
+                    </div>
+                    <div class="donor-count">415 donors • 15% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 5 -->
+        <a href="campaign.html" class="campaign-card" data-category="Children">
+            <div class="card-image-wrap">
+                <img src="images/orphan-children.jpg" alt="Orphan Care" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Children</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇺🇦 Ukraine</div>
+                <h3 class="card-title">Safe Havens for War Orphans</h3>
+                <p class="card-desc">Establishing safe, nurturing environments and psychological support for children orphaned by the ongoing conflict.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$210,500 raised</span>
+                        <span class="goal-amount">of $300,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 70%;"></div>
+                    </div>
+                    <div class="donor-count">8,950 donors • 70% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 6 -->
+        <a href="campaign.html" class="campaign-card" data-category="Community">
+            <div class="card-image-wrap">
+                <img src="images/food-water-aid.jpg" alt="Clean Water Project" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Community</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇸🇴 Somalia</div>
+                <h3 class="card-title">Drought Relief: Clean Water Wells</h3>
+                <p class="card-desc">Drilling sustainable deep-water wells for communities facing the worst drought in 40 years.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$65,000 raised</span>
+                        <span class="goal-amount">of $75,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 86%;"></div>
+                    </div>
+                    <div class="donor-count">2,340 donors • 86% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 7 -->
+        <a href="campaign.html" class="campaign-card" data-category="Climate">
+            <div class="card-image-wrap">
+                <img src="images/disaster-relief.jpg" alt="Reforestation" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Climate</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇧🇷 Brazil</div>
+                <h3 class="card-title">Amazon Reforestation Initiative</h3>
+                <p class="card-desc">Planting 1 million native trees in degraded areas of the Amazon rainforest to restore biodiversity.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$340,000 raised</span>
+                        <span class="goal-amount">of $500,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 68%;"></div>
+                    </div>
+                    <div class="donor-count">15,200 donors • 68% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 8 -->
+        <a href="campaign.html" class="campaign-card" data-category="Animals">
+            <div class="card-image-wrap">
+                <img src="images/education-children.jpg" alt="Wildlife Rescue" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Animals</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇦🇺 Australia</div>
+                <h3 class="card-title">Wildlife Sanctuary Expansion</h3>
+                <p class="card-desc">Expanding our facilities to rescue and rehabilitate injured koalas and native wildlife affected by habitat loss.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$12,000 raised</span>
+                        <span class="goal-amount">of $40,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 30%;"></div>
+                    </div>
+                    <div class="donor-count">450 donors • 30% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 9 -->
+        <a href="campaign.html" class="campaign-card" data-category="Refugees">
+            <div class="card-image-wrap">
+                <img src="images/earthquake-rescue.jpg" alt="Refugee Camp" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Refugees</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇯🇴 Jordan</div>
+                <h3 class="card-title">Winterization Kits for Camps</h3>
+                <p class="card-desc">Providing heavy blankets, heaters, and winter clothing to families living in refugee camps before winter arrives.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$95,000 raised</span>
+                        <span class="goal-amount">of $100,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 95%;"></div>
+                    </div>
+                    <div class="donor-count">4,200 donors • 95% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 10 -->
+        <a href="campaign.html" class="campaign-card" data-category="Innovation">
+            <div class="card-image-wrap">
+                <img src="images/healthcare-aid.jpg" alt="Medical Innovation" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Innovation</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇺🇸 United States</div>
+                <h3 class="card-title">Open Source Prosthetics</h3>
+                <p class="card-desc">Funding the development of low-cost, 3D-printable bionic limbs accessible to amputees in developing nations.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$42,000 raised</span>
+                        <span class="goal-amount">of $150,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 28%;"></div>
+                    </div>
+                    <div class="donor-count">1,100 donors • 28% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 11 -->
+        <a href="campaign.html" class="campaign-card" data-category="Personal">
+            <div class="card-image-wrap">
+                <img src="images/orphan-children.jpg" alt="Personal Cause" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Personal</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇬🇧 United Kingdom</div>
+                <h3 class="card-title">Life-saving Surgery for Leo</h3>
+                <p class="card-desc">Help fund a specialized heart operation for 4-year-old Leo that is not covered by standard health services.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$18,500 raised</span>
+                        <span class="goal-amount">of $25,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 74%;"></div>
+                    </div>
+                    <div class="donor-count">650 donors • 74% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card 12 -->
+        <a href="campaign.html" class="campaign-card" data-category="Verified Organizations">
+            <div class="card-image-wrap">
+                <img src="images/food-water-aid.jpg" alt="Food Aid" class="card-image">
+                <div class="card-badges">
+                    <span class="badge">Verified Organizations</span>
+                    <span class="badge verified">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">🇾🇪 Yemen</div>
+                <h3 class="card-title">Famine Prevention Feed Program</h3>
+                <p class="card-desc">Distributing emergency nutritional therapeutic food to severely malnourished children and pregnant women.</p>
+                
+                <div class="progress-section">
+                    <div class="progress-stats">
+                        <span class="raised-amount">$880,000 raised</span>
+                        <span class="goal-amount">of $1,000,000</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 88%;"></div>
+                    </div>
+                    <div class="donor-count">24,000 donors • 88% funded</div>
+                </div>
+                
+                <div class="card-footer">
+                    <button class="btn-donate">Donate Now</button>
+                </div>
+            </div>
+        </a>
+    </main>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <button class="page-item">&lt;</button>
+        <button class="page-item active">1</button>
+        <button class="page-item">2</button>
+        <button class="page-item">3</button>
+        <button class="page-item">...</button>
+        <button class="page-item">8</button>
+        <button class="page-item">&gt;</button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="index.html" class="logo" style="margin-bottom: 1rem;">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 2C8.26801 2 2 8.26801 2 16C2 23.732 8.26801 30 16 30C23.732 30 30 23.732 30 16C30 8.26801 23.732 2 16 2ZM16 28C9.37258 28 4 22.6274 4 16C4 9.37258 9.37258 4 16 4C22.6274 4 28 9.37258 28 16C28 22.6274 22.6274 28 16 28Z" fill="#2962FF"/>
+                        <path d="M16 8C13.7909 8 12 9.79086 12 12C12 13.567 12.9022 14.9221 14.2251 15.5841C11.7583 16.5186 10 18.8741 10 21.6667C10 22.403 10.597 23 11.3333 23H20.6667C21.403 23 22 22.403 22 21.6667C22 18.8741 20.2417 16.5186 17.7749 15.5841C19.0978 14.9221 20 13.567 20 12C20 9.79086 18.2091 8 16 8ZM14 12C14 10.8954 14.8954 10 16 10C17.1046 10 18 10.8954 18 12C18 13.1046 17.1046 14 16 14C14.8954 14 14 13.1046 14 12ZM12.0833 21C12.4419 19.3093 14.0722 18 16 18C17.9278 18 19.5581 19.3093 19.9167 21H12.0833Z" fill="#2962FF"/>
+                    </svg>
+                    UnitePay
+                </a>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.5rem; max-width: 250px;">
+                    The world's first fully transparent, blockchain-powered global donation platform.
+                </p>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Platform</h3>
+                <ul class="footer-links">
+                    <li><a href="explore.html">Explore Campaigns</a></li>
+                    <li><a href="#">Start a Campaign</a></li>
+                    <li><a href="transparency.html">Transparency Protocol</a></li>
+                    <li><a href="testnet.html">Testnet Faucet</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Resources</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Smart Contracts</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Partner NGOs</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Company</h3>
+                <ul class="footer-links">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 UnitePay Foundation. All rights reserved.</p>
+            <div style="display: flex; gap: 1.5rem;">
+                <a href="#" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
+                <a href="#" style="color: var(--text-secondary); text-decoration: none;">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chips = document.querySelectorAll('.chip');
+            const cards = document.querySelectorAll('.campaign-card');
+            const searchInput = document.getElementById('searchInput');
+
+            // Category filtering
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    // Remove active class from all
+                    chips.forEach(c => c.classList.remove('active'));
+                    // Add active class to clicked
+                    chip.classList.add('active');
+                    
+                    filterCampaigns();
+                });
+            });
+
+            // Search filtering
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    filterCampaigns();
+                }
+            });
+        });
+
+        function filterCampaigns() {
+            const activeCategory = document.querySelector('.chip.active').getAttribute('data-category');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.campaign-card');
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                const desc = card.querySelector('.card-desc').textContent.toLowerCase();
+                
+                const matchesCategory = activeCategory === 'All' || category === activeCategory || (activeCategory === 'Verified Organizations' && card.querySelector('.badge.verified'));
+                const matchesSearch = title.includes(searchTerm) || desc.includes(searchTerm);
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <!-- Web3 Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/web3.js"></script>
+    <script>
+        // Initialize Web3 automatically if wallet is already connected
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.ethereum) {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    await window.UnitePayWeb3.initWeb3();
+                }
+            }
+        });
+    </script>
+
+
+    <!-- Dynamic Campaign Loader -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const campaigns = JSON.parse(localStorage.getItem('unitePay_campaigns') || '[]');
+            const grid = document.getElementById('campaignGrid');
+            
+            if (campaigns.length > 0 && grid) {
+                // Reverse to show newest first
+                campaigns.reverse().forEach(camp => {
+                    const card = document.createElement('div');
+                    card.className = 'campaign-card';
+                    card.innerHTML = `
+                        <div class="card-image-wrap">
+                            <img src="${camp.image}" alt="${camp.title}" class="card-image" onerror="this.src='https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?auto=format&fit=crop&w=800&q=80'">
+                            <div class="category-badge">NEW</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="org-info">
+                                <div class="org-avatar" style="background:#2962FF"></div>
+                                <span class="org-name">${camp.org}</span>
+                            </div>
+                            <h3 class="campaign-title">${camp.title}</h3>
+                            <p class="campaign-desc" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${camp.desc}</p>
+                            
+                            <div class="progress-section">
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: ${camp.progress}%"></div>
+                                </div>
+                                <div class="progress-stats">
+                                    <span class="raised">${camp.raised} <span class="goal">raised of ${camp.goal}</span></span>
+                                    <span class="percentage">${camp.progress}%</span>
+                                </div>
+                            </div>
+
+                            <div class="card-meta">
+                                <span>${camp.donors} donors</span>
+                                <span>${camp.daysLeft} days left</span>
+                            </div>
+                        </div>
+                    `;
+                    grid.insertBefore(card, grid.firstChild);
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
+

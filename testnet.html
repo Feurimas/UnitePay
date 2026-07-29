@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnitePay - ARC Testnet Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        
+        .testnet-header {
+            text-align: center;
+            padding-top: 150px;
+            background: linear-gradient(to bottom, #ffffff, #f8faff);
+        }
+        .testnet-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #111;
+        }
+        .testnet-header p {
+            font-size: 1.2rem;
+            color: #555;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .network-banner {
+            background: #e3f2fd;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 2rem auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            border: 1px solid #bbdefb;
+            max-width: 1000px;
+        }
+        .network-item label {
+            display: block;
+            font-size: 0.75rem;
+            color: #555;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+        .network-item div {
+            font-size: 1rem;
+            color: #000;
+            font-weight: 500;
+            word-break: break-word;
+        }
+        .network-item a { color: #2962FF; text-decoration: none; }
+        .network-item a:hover { text-decoration: underline; }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        .status-indicator::before {
+            content: '';
+            display: block;
+            width: 12px;
+            height: 12px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .section-padding { padding: 4rem 0; }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+            border: 1px solid #eaeaea;
+        }
+        .panel h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            color: #111;
+        }
+
+        /* Walkthrough Steps */
+        .steps { display: flex; flex-direction: column; gap: 2rem; }
+        .step { display: flex; gap: 1.5rem; }
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: rgba(41, 98, 255, 0.1);
+            color: #2962FF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .step-content h4 { margin: 0 0 0.5rem 0; font-size: 1.2rem; }
+        .step-content p { color: #666; margin-bottom: 1rem; line-height: 1.6; }
+
+        /* Buttons */
+        .btn-primary, .btn-outline {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background: #2962FF; color: white; border: none; }
+        .btn-primary:hover { background: #1e4bd8; transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: #2962FF; border: 2px solid #2962FF; }
+        .btn-outline:hover { background: rgba(41, 98, 255, 0.05); }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #2962FF;
+        }
+
+        /* Developer Console */
+        .terminal {
+            background: #111;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 1.5rem;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .terminal .log-time { color: #888; }
+        .terminal .log-info { color: #569cd6; }
+        .terminal .log-success { color: #4caf50; }
+        .terminal .log-error { color: #f44336; }
+        .terminal .log-warn { color: #ffeb3b; }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .data-table th {
+            color: #555;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        .data-table td code {
+            background: #f4f6f8;
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        /* Code snippets */
+        pre {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #eaeaea;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .balance-display {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 1.5rem;
+        }
+        .balance-display span {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 2rem;
+            border-bottom: 1px solid #eaeaea;
+            margin-bottom: 1.5rem;
+        }
+        .tab {
+            padding: 0.5rem 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active {
+            color: #2962FF;
+            border-bottom-color: #2962FF;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+        <!-- ===== Navigation (matches index.html) ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore Campaigns</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency Center</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">📊 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 1.5rem 0;">
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="openWalletModal()">Connect Wallet</button>
+        </div>
+    </div>
+
+    <header class="testnet-header">
+        <div class="container">
+            <h1>ARC Testnet Lab</h1>
+            <p>Safely test donations, smart contracts, and integration flows using fake testnet funds before moving to production.</p>
+
+            <div class="network-banner">
+                <div class="network-item">
+                    <label>Status</label>
+                    <div class="status-indicator">Connected</div>
+                </div>
+                <div class="network-item">
+                    <label>Network Name</label>
+                    <div>Arc Testnet</div>
+                </div>
+                <div class="network-item">
+                    <label>RPC URL</label>
+                    <div>https://rpc.testnet.arc.io</div>
+                </div>
+                <div class="network-item">
+                    <label>Chain ID</label>
+                    <div>5042002</div>
+                </div>
+                <div class="network-item">
+                    <label>Currency</label>
+                    <div>USDC</div>
+                </div>
+                <div class="network-item">
+                    <label>Explorer</label>
+                    <div><a href="https://testnet.arcscan.app" target="_blank">testnet.arcscan.app</a></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="section-padding" style="background: #fff;">
+        <div class="container">
+            <div class="grid-2">
+                
+                <!-- Interactive Test Panel -->
+                <div class="panel">
+                    <h3>Interactive Test Panel</h3>
+                    <div id="wallet-not-connected">
+                        <p style="color: #666; margin-bottom: 1.5rem;">Connect your wallet to start testing transactions on the ARC Testnet.</p>
+                        <button class="btn-primary" id="panelConnectBtn" style="width: 100%;">Connect Wallet</button>
+                    </div>
+
+                    <div id="wallet-connected" style="display: none;">
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">Wallet Balance (ARC Testnet)</p>
+                        <div class="balance-display" id="userBalance">0.00 <span>USDC</span></div>
+                        
+                        <form id="testDonationForm">
+                            <div class="form-group">
+                                <label>Recipient Address (Project / NGO)</label>
+                                <input type="text" class="form-control" placeholder="0x..." value="0x742d35Cc6634C0532925a3b844Bc454e4438f44e">
+                            </div>
+                            <div class="form-group">
+                                <label>Amount (USDC)</label>
+                                <input type="number" class="form-control" placeholder="10.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Memo (Optional)</label>
+                                <input type="text" class="form-control" placeholder="Test donation">
+                            </div>
+                            <div style="display: flex; gap: 1rem;">
+                                <button type="button" class="btn-primary" id="btnSendDonation" style="flex: 1;">Send Test Donation</button>
+                                <button type="button" class="btn-outline" id="btnRequestRefund" style="flex: 1;">Request Refund</button>
+                            </div>
+                        </form>
+                        <div id="txResult" style="margin-top: 1.5rem; padding: 1rem; border-radius: 8px; display: none; background: #f4f6f8; font-size: 0.9rem;">
+                            <!-- Tx results go here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Educational Walkthrough -->
+                <div>
+                    <h3 style="margin-top: 0; font-size: 1.8rem; margin-bottom: 2rem;">Step-by-Step Testing Guide</h3>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Connect Your Wallet</h4>
+                                <p>Ensure you have a Web3 wallet installed. Configure it to use the ARC Testnet by adding the RPC details from the banner above.</p>
+                                <div class="tabs">
+                                    <div class="tab active" onclick="switchTab(this, 'metaMask')">MetaMask</div>
+                                    <div class="tab" onclick="switchTab(this, 'rabby')">Rabby</div>
+                                    <div class="tab" onclick="switchTab(this, 'coinbase')">Coinbase Wallet</div>
+                                </div>
+                                <div id="metaMask" class="tab-content active">
+                                    <p style="font-size: 0.9rem; color: #555;">Settings > Networks > Add Network. Enter 'Arc Testnet', RPC URL: https://rpc.testnet.arc.io, Chain ID: 5042002, Symbol: USDC.</p>
+                                </div>
+                                <div id="rabby" class="tab-content">
+                                    <p style="font-size: 0.9rem; color: #555;">Search for 'Arc Testnet' in Custom Networks and enable it.</p>
+                                </div>
+                                <div id="coinbase" class="tab-content">
+                                    <p style="font-size: 0.9rem; color: #555;">Go to Settings > Default Network, and add custom network details.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Get Testnet USDC</h4>
+                                <p>You need fake USDC to test transactions. Use our authenticated faucet to drip funds into your wallet.</p>
+                                <button class="btn-outline" id="btnFaucet" onclick="requestFaucet()">Request 100 USDC</button>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Send Test Donation</h4>
+                                <p>Use the panel on the left to initiate a mock donation. The transaction will interact with the UnitePay Escrow contract on ARC Testnet.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>View & Verify</h4>
+                                <p>Check the Developer Console below for event logs, or click the generated link to view your transaction on the <a href="https://testnet.arcscan.app" target="_blank">ArcScan Explorer</a>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding" style="background: #f8faff;">
+        <div class="container">
+            <h2 style="margin-bottom: 2rem; font-size: 2rem;">Developer Tools</h2>
+            
+            <div class="grid-2">
+                <div>
+                    <h3 style="margin-bottom: 1rem;">Live Contract Events</h3>
+                    <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">Monitor real-time events emitted by the UnitePay testnet contracts.</p>
+                    <div class="terminal" id="terminal">
+                        <div><span class="log-time">[10:00:01]</span> <span class="log-info">SYS</span> Connecting to RPC rpc.testnet.arc.io...</div>
+                        <div><span class="log-time">[10:00:02]</span> <span class="log-success">SYS</span> Connected to ARC Testnet (ChainID: 5042002)</div>
+                        <div><span class="log-time">[10:00:02]</span> <span class="log-info">SYS</span> Listening for events on DonationContract...</div>
+                        <!-- Logs injected by JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 1rem;">Gas Estimator</h3>
+                    <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">Average gas costs on ARC Testnet. Prices are in Gwei.</p>
+                    <div class="panel" style="padding: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                            <span style="font-weight: 500;">Standard Donation</span>
+                            <span style="color: #2962FF; font-weight: 600;">~0.0004 USDC</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                            <span style="font-weight: 500;">Escrow Unlock</span>
+                            <span style="color: #2962FF; font-weight: 600;">~0.0008 USDC</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="font-weight: 500;">Refund Processing</span>
+                            <span style="color: #2962FF; font-weight: 600;">~0.0005 USDC</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding" style="background: #fff;">
+        <div class="container">
+            <h2 style="margin-bottom: 2rem; font-size: 2rem;">Smart Contract Reference</h2>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Contract Name</th>
+                            <th>Address (ARC Testnet)</th>
+                            <th>Role</th>
+                            <th>Explorer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Donation Gateway</strong></td>
+                            <td><code>0x8B...3aF2</code></td>
+                            <td>Entry point for all donations, handles routing.</td>
+                            <td><a href="#">View</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Escrow Contract</strong></td>
+                            <td><code>0xC2...9b1A</code></td>
+                            <td>Holds funds until conditions (e.g. milestones) are met.</td>
+                            <td><a href="#">View</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Treasury Contract</strong></td>
+                            <td><code>0x4D...7cF8</code></td>
+                            <td>Manages protocol fees and operational funds.</td>
+                            <td><a href="#">View</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Campaign Registry</strong></td>
+                            <td><code>0x1E...2dE4</code></td>
+                            <td>Stores verified NGO and project metadata on-chain.</td>
+                            <td><a href="#">View</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top: 3rem; margin-bottom: 1rem;">Integration Snippet (ethers.js)</h3>
+<pre><code>import { ethers } from "ethers";
+
+const provider = new ethers.providers.JsonRpcProvider("https://rpc.testnet.arc.io");
+const signer = provider.getSigner();
+
+const donationContract = new ethers.Contract(
+    "0x8B...3aF2", 
+    ["function donate(address project, uint256 amount, string memo)"], 
+    signer
+);
+
+async function sendDonation() {
+    const tx = await donationContract.donate(
+        "0xProjectAddress", 
+        ethers.utils.parseUnits("10.0", 6), // 10 USDC (6 decimals)
+        "Test donation via UI"
+    );
+    console.log("Tx Hash:", tx.hash);
+    await tx.wait();
+}</code></pre>
+        </div>
+    </section>
+
+    <section class="section-padding" style="background: #f8faff;">
+        <div class="container">
+            <h2 style="margin-bottom: 2rem; font-size: 2rem;">Web3 Educational Concepts</h2>
+            <div class="grid-2">
+                <div>
+                    <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #111;">What is ARC?</h4>
+                    <p style="color: #555; line-height: 1.6;">ARC is a high-performance Layer 2 blockchain designed for financial applications. It offers near-instant finality and minimal gas fees, making it perfect for global micro-donations.</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #111;">What is USDC?</h4>
+                    <p style="color: #555; line-height: 1.6;">USDC is a fully reserved stablecoin pegged to the US Dollar. By using USDC, donations maintain their value without the volatility typically associated with cryptocurrencies.</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #111;">What are Smart Contracts?</h4>
+                    <p style="color: #555; line-height: 1.6;">Self-executing code stored on the blockchain. UnitePay uses them to automatically hold and release funds based on project milestones, ensuring absolute transparency.</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #111;">Moving to Mainnet</h4>
+                    <p style="color: #555; line-height: 1.6;">Once you have successfully tested your integration on the ARC Testnet, switching to Mainnet simply involves changing the RPC URL and updating the contract addresses.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #111; color: #fff; padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:1.2rem; color:#fff; margin-bottom:1rem;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2962FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        UnitePay
+                    </div>
+                    <p style="color: #888; font-size: 0.9rem; line-height: 1.5;">Transparent, milestone-based global giving powered by blockchain technology.</p>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Platform</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <li><a href="#" style="color: #888; text-decoration: none; font-size: 0.9rem;">Browse Projects</a></li>
+                        <li><a href="#" style="color: #888; text-decoration: none; font-size: 0.9rem;">For NGOs</a></li>
+                        <li><a href="testnet.html" style="color: #fff; text-decoration: none; font-size: 0.9rem;">Testnet Lab</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Legal</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <li><a href="#" style="color: #888; text-decoration: none; font-size: 0.9rem;">Privacy Policy</a></li>
+                        <li><a href="#" style="color: #888; text-decoration: none; font-size: 0.9rem;">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="border-top: 1px solid #333; padding-top: 2rem; text-align: center; color: #666; font-size: 0.9rem;">
+                &copy; 2026 UnitePay Foundation. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        function switchTab(el, tabId) {
+            // Remove active class from all tabs
+            const tabs = el.parentElement.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            el.classList.add('active');
+            
+            // Hide all tab contents
+            const contents = el.parentElement.parentElement.querySelectorAll('.tab-content');
+            contents.forEach(c => c.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Wallet Logic Mockup
+        const connectBtns = document.querySelectorAll('#headerConnectBtn, #panelConnectBtn');
+        const notConnectedPanel = document.getElementById('wallet-not-connected');
+        const connectedPanel = document.getElementById('wallet-connected');
+        const terminal = document.getElementById('terminal');
+
+        function addLog(type, msg) {
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const div = document.createElement('div');
+            let colorClass = 'log-info';
+            if(type === 'SUCCESS') colorClass = 'log-success';
+            if(type === 'ERROR') colorClass = 'log-error';
+            
+            div.innerHTML = `<span class="log-time">[${time}]</span> <span class="${colorClass}">${type}</span> ${msg}`;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        connectBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                btn.innerText = 'Connecting...';
+                addLog('INFO', 'Requesting wallet connection...');
+                
+                // Simulate window.ethereum delay
+                setTimeout(() => {
+                    notConnectedPanel.style.display = 'none';
+                    connectedPanel.style.display = 'block';
+                    document.getElementById('headerConnectBtn').innerText = '0x4F...8a92';
+                    addLog('SUCCESS', 'Wallet connected: 0x4F8b2...8a92');
+                    addLog('INFO', 'Fetched balance: 0.00 USDC');
+                }, 800);
+            });
+        });
+
+        // Faucet Logic
+        let balance = 0;
+        function requestFaucet() {
+            const btn = document.getElementById('btnFaucet');
+            btn.innerText = 'Requesting...';
+            addLog('INFO', 'Calling Faucet contract...');
+            
+            setTimeout(() => {
+                balance += 100;
+                document.getElementById('userBalance').innerHTML = `${balance.toFixed(2)} <span>USDC</span>`;
+                btn.innerText = 'Request 100 USDC';
+                addLog('SUCCESS', 'Received 100 Testnet USDC from Faucet');
+            }, 1500);
+        }
+
+        // Send Donation Logic
+        document.getElementById('btnSendDonation').addEventListener('click', () => {
+            const amount = document.querySelector('input[placeholder="10.00"]').value || 10;
+            const recipient = document.querySelector('input[placeholder="0x..."]').value;
+            
+            if (balance < amount) {
+                addLog('ERROR', 'Insufficient Testnet USDC balance.');
+                return;
+            }
+            
+            addLog('INFO', `Initiating donation of ${amount} USDC to ${recipient.substring(0,6)}...`);
+            
+            setTimeout(() => {
+                balance -= amount;
+                document.getElementById('userBalance').innerHTML = `${balance.toFixed(2)} <span>USDC</span>`;
+                
+                const txHash = '0x' + Math.random().toString(16).substr(2, 64);
+                addLog('SUCCESS', `Transaction confirmed in block 849204. Hash: ${txHash.substring(0,10)}...`);
+                
+                const resultDiv = document.getElementById('txResult');
+                resultDiv.style.display = 'block';
+                resultDiv.style.background = '#e8f5e9';
+                resultDiv.style.border = '1px solid #c8e6c9';
+                resultDiv.innerHTML = `
+                    <div style="color: #2e7d32; font-weight: 600; margin-bottom: 0.5rem;">Donation Successful!</div>
+                    <div><a href="#" style="color: #2962FF;">View on Explorer -></a></div>
+                `;
+            }, 2000);
+        });
+
+        // Refund Logic
+        document.getElementById('btnRequestRefund').addEventListener('click', () => {
+            addLog('INFO', 'Checking for eligible refunds...');
+            setTimeout(() => {
+                addLog('ERROR', 'No refundable transactions found for this address within the 30-day window.');
+            }, 1000);
+        });
+
+    </script>
+
+    <!-- Web3 Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/web3.js"></script>
+    <script>
+        // Initialize Web3 automatically if wallet is already connected
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.ethereum) {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    await window.UnitePayWeb3.initWeb3();
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
+

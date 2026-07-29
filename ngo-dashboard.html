@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Dashboard — UnitePay</title>
+    <meta name="description" content="Manage your campaigns, track on-chain treasury, view analytics, and manage your team on the UnitePay NGO dashboard.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16' fill='%232962FF'/%3E%3Cpath d='M18 8c-2 0-3.5 1-4.5 2.5S12 13 12 15c0 3 2 5.5 6 8.5 4-3 6-5.5 6-8.5 0-2-0.5-3-1.5-4.5S20 8 18 8z' fill='white'/%3E%3C/svg%3E">
+    <style>
+        /* ===== Dashboard Layout ===== */
+        .dashboard-layout {
+            display: flex;
+            min-height: calc(100vh - 72px);
+            margin-top: 72px;
+            background: #f8fafc;
+        }
+
+        /* ===== Sidebar ===== */
+        .dash-sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: #fff;
+            border-right: 1px solid #e2e8f0;
+            padding: 1.5rem 0.75rem;
+            position: sticky;
+            top: 72px;
+            height: calc(100vh - 72px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            scrollbar-width: thin;
+        }
+        .dash-sidebar::-webkit-scrollbar { width: 4px; }
+        .dash-sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .sidebar-link:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .sidebar-link.active {
+            background: #eff6ff;
+            color: #2962FF;
+            font-weight: 600;
+        }
+        .sidebar-link svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+        .sidebar-link.active svg { opacity: 1; }
+
+        .sidebar-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 0.75rem 0;
+        }
+
+        /* ===== Main Content ===== */
+        .dash-main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            min-width: 0;
+        }
+
+        /* Org Header */
+        .org-header {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .org-info-wrap {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .org-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #475569;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+        }
+        .org-details h1 {
+            font-size: 1.5rem;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .badge-verified {
+            background: #e0e7ff;
+            color: #2962FF;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .org-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: #64748b;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .org-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .org-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem;
+            transition: all 0.2s;
+        }
+        .stat-box:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 12px rgba(41,98,255,0.08);
+            transform: translateY(-2px);
+        }
+        .stat-box-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+        .stat-box-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Dashboard Section Cards */
+        .dash-section {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .dash-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+        .dash-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Tables */
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+        .dash-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .dash-table td {
+            padding: 0.85rem 1rem;
+            font-size: 0.875rem;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .dash-table tbody tr:hover { background: #fafbff; }
+        
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-active { background: #dcfce7; color: #15803d; }
+        .status-completed { background: #e0f2fe; color: #0369a1; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #2962FF;
+            border-radius: 3px;
+        }
+        .progress-text { font-size: 0.7rem; color: #64748b; }
+
+        /* Grids inside sections */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .two-col-grid > .dash-section { margin-bottom: 0; }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .team-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .team-card:hover { border-color: #bfdbfe; transform: translateY(-2px); }
+        .team-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+        }
+        .team-name { font-size: 0.9rem; font-weight: 600; color: #0f172a; margin-bottom: 0.15rem; }
+        .team-role { font-size: 0.75rem; color: #64748b; }
+
+        /* Media Grid */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .media-item {
+            aspect-ratio: 16/10;
+            background: #f1f5f9;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .media-item:hover { border-color: #2962FF; color: #2962FF; background: #eff6ff; }
+        .media-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid transparent;
+        }
+
+        /* On-chain Treasury */
+        .treasury-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        /* Analytics Chart Area */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            padding: 1rem 0;
+        }
+        .chart-svg { width: 100%; height: auto; }
+        .chart-grid-line { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4 4; }
+        .chart-path { fill: none; stroke: url(#chartGradient); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-area { fill: url(#areaGradient); }
+        .chart-dot { fill: #fff; stroke: #2962FF; stroke-width: 2; transition: all 0.2s; cursor: pointer; }
+        .chart-dot:hover { r: 6; stroke-width: 3; }
+        .chart-label { fill: #64748b; font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 500; text-anchor: middle; }
+        .chart-y-label { fill: #94a3b8; font-size: 10px; font-family: 'Inter', sans-serif; font-weight: 500; text-anchor: end; }
+
+        /* Report Cards */
+        .report-scroller {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        .report-scroller::-webkit-scrollbar { height: 4px; }
+        .report-scroller::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .report-card {
+            min-width: 240px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            background: #fff;
+        }
+        
+        /* Misc */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 10px;
+        }
+        .tx-hash { font-family: 'SF Mono', 'Fira Code', monospace; color: #2962FF; font-size: 0.8rem; text-decoration: none; }
+        .tx-hash:hover { text-decoration: underline; }
+
+        /* Mobile bottom tab bar (shows below 1024px) */
+        .mobile-tab-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            z-index: 900;
+            padding: 0.4rem 0;
+            padding-bottom: env(safe-area-inset-bottom, 0.4rem);
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+        }
+        .mobile-tab-bar-inner {
+            display: flex;
+            justify-content: space-around;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .mobile-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            text-decoration: none;
+            color: #94a3b8;
+            font-size: 0.6rem;
+            font-weight: 500;
+            padding: 0.25rem;
+            border-radius: 8px;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .mobile-tab.active { color: #2962FF; }
+        .mobile-tab svg { width: 20px; height: 20px; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1024px) {
+            .dash-sidebar { display: none; }
+            .mobile-tab-bar { display: block; }
+            .dash-main { padding: 1.25rem; padding-bottom: 80px; }
+            .two-col-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .team-grid { grid-template-columns: repeat(3, 1fr); }
+            .org-header { flex-direction: column; gap: 1.5rem; }
+            .org-actions { width: 100%; display: flex; gap: 0.5rem; }
+            .org-actions button { flex: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .dash-main { padding: 1rem; padding-bottom: 80px; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+            .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .media-grid { grid-template-columns: repeat(2, 1fr); }
+            .org-info-wrap { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .org-avatar { width: 64px; height: 64px; font-size: 1.5rem; }
+            .org-meta { flex-direction: column; gap: 0.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .dash-main { padding: 0.75rem; padding-bottom: 80px; }
+            .stats-row { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+            .stat-box { padding: 0.85rem; }
+            .stat-box-value { font-size: 1.1rem; }
+            .team-grid { grid-template-columns: 1fr 1fr; }
+            .dash-section { padding: 1rem; }
+            .org-header { padding: 1.25rem; }
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff;
+            width: 90%;
+            max-width: 460px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.95) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-box-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-box-body { padding: 1.5rem; }
+        .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .wallet-option { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s; background: #fff; text-align: left; }
+        .wallet-option:hover { border-color: #2962FF; background: #fafbff; }
+        .wallet-option-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .wallet-option-name { font-weight: 600; font-size: 0.875rem; color: #0f172a; }
+        .wallet-option-desc { font-size: 0.7rem; color: #64748b; }
+        @media (max-width: 480px) { .wallet-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Navigation (matches index.html) ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore Campaigns</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency Center</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">📊 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 1.5rem 0;">
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="openWalletModal()">Connect Wallet</button>
+        </div>
+    </div>
+
+    <!-- ===== Dashboard Layout ===== -->
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <a href="#overview" class="sidebar-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Overview
+            </a>
+            <a href="#campaigns" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M2 15h10"/><path d="M9 18l3-3-3-3"/></svg>
+                Campaigns
+            </a>
+            <a href="#treasury" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                On-chain Treasury
+            </a>
+            <a href="#analytics" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Analytics
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="#expenses" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Expense Reports
+            </a>
+            <a href="#withdrawals" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Withdrawal History
+            </a>
+            <a href="#impact" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Impact Reports
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="#team" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Team Members
+            </a>
+            <a href="#media" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M20.4 14.5L16 10 4 20"/></svg>
+                Media Gallery
+            </a>
+            <a href="#volunteers" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Volunteers
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-main">
+
+            <!-- Organization Header -->
+            <div class="org-header" id="overview">
+                <div class="org-info-wrap">
+                    <div class="org-avatar">GHC</div>
+                    <div class="org-details">
+                        <h1>
+                            Global Health Corps
+                            <span class="badge-verified">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                Verified NGO
+                            </span>
+                        </h1>
+                        <div class="org-meta">
+                            <span class="org-meta-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                                <span class="wallet-pill" style="font-family:monospace; color:#2962FF;">0x7a3b...4f2e</span>
+                            </span>
+                            <span class="org-meta-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                Member since Jan 2025
+                            </span>
+                            <span class="org-meta-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Team size: 12
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="org-actions">
+                    <button class="btn btn-outline" onclick="window.location.href='ngo-setup.html?tab=profile'">Edit Profile</button>
+                    <button class="btn btn-primary" onclick="window.location.href='ngo-setup.html?tab=campaign'">Create Campaign</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-box-label">Total Raised</div>
+                    <div class="stat-box-value">$1,247,000</div>
+                    <div style="font-size:0.7rem; color:#10b981;">↑ 12% vs last year</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Active Campaigns</div>
+                    <div class="stat-box-value">42</div>
+                    <div style="font-size:0.7rem; color:#64748b;">Across 14 countries</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Total Donors</div>
+                    <div class="stat-box-value">8,492</div>
+                    <div style="font-size:0.7rem; color:#10b981;">↑ 8% this month</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Avg Donation</div>
+                    <div class="stat-box-value">$147</div>
+                    <div style="font-size:0.7rem; color:#64748b;">USDC stablecoin</div>
+                </div>
+                <div class="stat-box" style="background:#eff6ff; border-color:#bfdbfe;">
+                    <div class="stat-box-label" style="color:#2962FF;">This Month</div>
+                    <div class="stat-box-value" style="color:#2962FF;">$89,000</div>
+                </div>
+                <div class="stat-box" style="background:#f8fafc;">
+                    <div class="stat-box-label">Withdrawal Balance</div>
+                    <div class="stat-box-value">$234,000</div>
+                </div>
+            </div>
+
+            <!-- Campaign Management -->
+            <div class="dash-section" id="campaigns">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Campaign Management</h2>
+                    <button class="btn btn-sm btn-outline" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">View All</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Goal / Raised</th>
+                                <th>Donors</th>
+                                <th>Progress</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight:500; color:#0f172a;">Clean Water Initiative - Kenya</td>
+                                <td><span class="status-pill status-active">● Active</span></td>
+                                <td>$32,450 / $50,000</td>
+                                <td>412</td>
+                                <td style="width:150px;">
+                                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 65%;"></div></div>
+                                    <div class="progress-text">65% funded</div>
+                                </td>
+                                <td><button class="btn btn-sm btn-ghost" style="color:#2962FF;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:500; color:#0f172a;">Medical Supplies for Gaza</td>
+                                <td><span class="status-pill status-active">● Active</span></td>
+                                <td>$85,000 / $100,000</td>
+                                <td>1,204</td>
+                                <td style="width:150px;">
+                                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 85%;"></div></div>
+                                    <div class="progress-text">85% funded</div>
+                                </td>
+                                <td><button class="btn btn-sm btn-ghost" style="color:#2962FF;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:500; color:#0f172a;">Solar Panels for Rural Schools</td>
+                                <td><span class="status-pill status-pending">● Pending</span></td>
+                                <td>$5,200 / $25,000</td>
+                                <td>45</td>
+                                <td style="width:150px;">
+                                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 20%; background:#f59e0b;"></div></div>
+                                    <div class="progress-text">20% funded</div>
+                                </td>
+                                <td><button class="btn btn-sm btn-ghost" style="color:#2962FF;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:500; color:#0f172a;">Vaccine Distribution - Nigeria</td>
+                                <td><span class="status-pill status-completed">✓ Completed</span></td>
+                                <td>$75,000 / $75,000</td>
+                                <td>890</td>
+                                <td style="width:150px;">
+                                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 100%; background:#10b981;"></div></div>
+                                    <div class="progress-text">100% funded</div>
+                                </td>
+                                <td><button class="btn btn-sm btn-ghost" style="color:#64748b;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Report</button></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:500; color:#0f172a;">Emergency Relief - Earthquake</td>
+                                <td><span class="status-pill status-active">● Active</span></td>
+                                <td>$150,000 / $200,000</td>
+                                <td>2,100</td>
+                                <td style="width:150px;">
+                                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 75%;"></div></div>
+                                    <div class="progress-text">75% funded</div>
+                                </td>
+                                <td><button class="btn btn-sm btn-ghost" style="color:#2962FF;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <!-- On-chain Treasury -->
+                <div class="dash-section" id="treasury">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">On-chain Treasury</h2>
+                        <span class="status-pill" style="background:#e0e7ff; color:#2962FF;">Contract Active</span>
+                    </div>
+                    <div class="treasury-box">
+                        <div style="color:#64748b; font-size:0.8rem; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:600;">Treasury Smart Contract</div>
+                        <div style="font-family:'SF Mono', monospace; font-size:1.1rem; color:#0f172a; margin-bottom:1.5rem; word-break:break-all;">0x7a3b890CDeF123456789aBcDeF01234567894f2e</div>
+                        
+                        <div style="display:flex; justify-content:space-between; border-top:1px solid #e2e8f0; padding-top:1rem; align-items:flex-end;">
+                            <div>
+                                <div style="color:#64748b; font-size:0.85rem;">USDC Balance</div>
+                                <div style="font-size:2rem; font-weight:800; color:#2962FF; line-height:1;">$234,000.00</div>
+                            </div>
+                            <a href="https://testnet.arcscan.app" target="_blank" class="btn btn-sm btn-primary" style="border-radius:8px;">View on Explorer</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Chart -->
+                <div class="dash-section" id="analytics">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">Donation Volume</h2>
+                        <select style="padding:0.4rem; border:1px solid #e2e8f0; border-radius:8px; font-size:0.8rem; outline:none; background:#f8fafc;">
+                            <option>Last 6 Months</option>
+                            <option>This Year</option>
+                            <option>All Time</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <svg class="chart-svg" viewBox="0 0 500 220">
+                            <defs>
+                                <linearGradient id="chartGradient" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#2962FF"/>
+                                    <stop offset="100%" stop-color="#448AFF"/>
+                                </linearGradient>
+                                <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2962FF" stop-opacity="0.2"/>
+                                    <stop offset="100%" stop-color="#2962FF" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid lines -->
+                            <line class="chart-grid-line" x1="40" y1="20" x2="480" y2="20"/>
+                            <line class="chart-grid-line" x1="40" y1="70" x2="480" y2="70"/>
+                            <line class="chart-grid-line" x1="40" y1="120" x2="480" y2="120"/>
+                            <line x1="40" y1="170" x2="480" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+                            
+                            <!-- Y labels -->
+                            <text class="chart-y-label" x="32" y="24">$150k</text>
+                            <text class="chart-y-label" x="32" y="74">$100k</text>
+                            <text class="chart-y-label" x="32" y="124">$50k</text>
+                            <text class="chart-y-label" x="32" y="174">$0</text>
+                            
+                            <!-- Chart Area & Line -->
+                            <!-- Points: 60,140 | 130,150 | 200,90 | 270,110 | 340,60 | 410,40 | 480,20 -->
+                            <path class="chart-area" d="M60 140 L130 150 L200 90 L270 110 L340 60 L410 40 L480 20 L480 170 L60 170 Z"/>
+                            <path class="chart-path" d="M60 140 L130 150 L200 90 L270 110 L340 60 L410 40 L480 20"/>
+                            
+                            <!-- Data dots -->
+                            <circle class="chart-dot" cx="60" cy="140" r="4"/>
+                            <circle class="chart-dot" cx="130" cy="150" r="4"/>
+                            <circle class="chart-dot" cx="200" cy="90" r="4"/>
+                            <circle class="chart-dot" cx="270" cy="110" r="4"/>
+                            <circle class="chart-dot" cx="340" cy="60" r="4"/>
+                            <circle class="chart-dot" cx="410" cy="40" r="4"/>
+                            <circle class="chart-dot" cx="480" cy="20" r="4"/>
+                            
+                            <!-- X labels -->
+                            <text class="chart-label" x="60" y="195">Feb</text>
+                            <text class="chart-label" x="130" y="195">Mar</text>
+                            <text class="chart-label" x="200" y="195">Apr</text>
+                            <text class="chart-label" x="270" y="195">May</text>
+                            <text class="chart-label" x="340" y="195">Jun</text>
+                            <text class="chart-label" x="410" y="195">Jul</text>
+                            <text class="chart-label" x="480" y="195">Aug</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <!-- Expense Reports -->
+                <div class="dash-section" id="expenses">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">Expense Reports</h2>
+                        <button class="btn btn-sm btn-outline" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">+ Add Expense</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Proof</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Jul 28, 2026</td>
+                                    <td style="font-weight:500;">Water Pump Installation</td>
+                                    <td>$4,500</td>
+                                    <td><a href="#" style="color:#2962FF; text-decoration:none; font-size:0.8rem;">View Receipt</a></td>
+                                    <td><span class="status-pill status-active">Verified</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Jul 25, 2026</td>
+                                    <td style="font-weight:500;">Medical Supply Transport</td>
+                                    <td>$1,200</td>
+                                    <td><a href="#" style="color:#2962FF; text-decoration:none; font-size:0.8rem;">View Invoice</a></td>
+                                    <td><span class="status-pill status-pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Jul 20, 2026</td>
+                                    <td style="font-weight:500;">Solar Panel Purchase</td>
+                                    <td>$8,000</td>
+                                    <td><a href="#" style="color:#2962FF; text-decoration:none; font-size:0.8rem;">View Contract</a></td>
+                                    <td><span class="status-pill status-active">Verified</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Withdrawal History -->
+                <div class="dash-section" id="withdrawals">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">Withdrawal History</h2>
+                        <button class="btn btn-sm btn-primary" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Withdraw Funds</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Method</th>
+                                    <th>Amount</th>
+                                    <th>Tx Hash</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Jul 27, 2026</td>
+                                    <td>Bank Transfer (USD)</td>
+                                    <td style="font-weight:600;">$25,000</td>
+                                    <td><a href="#" class="tx-hash">0x8f...3a1c</a></td>
+                                </tr>
+                                <tr>
+                                    <td>Jul 15, 2026</td>
+                                    <td>Mobile Money (KES)</td>
+                                    <td style="font-weight:600;">$5,000</td>
+                                    <td><a href="#" class="tx-hash">0x2d...9b4e</a></td>
+                                </tr>
+                                <tr>
+                                    <td>Jul 02, 2026</td>
+                                    <td>Bank Transfer (EUR)</td>
+                                    <td style="font-weight:600;">$12,000</td>
+                                    <td><a href="#" class="tx-hash">0xe1...7c8f</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members -->
+            <div class="dash-section" id="team">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Team Members</h2>
+                    <button class="btn btn-sm btn-outline" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">+ Add Member</button>
+                </div>
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:#e0e7ff; color:#2962FF;">SJ</div>
+                        <div class="team-name">Sarah Jenkins</div>
+                        <div class="team-role">Director</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:#dcfce7; color:#15803d;">MK</div>
+                        <div class="team-name">Michael Kim</div>
+                        <div class="team-role">Finance Lead</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:#fef3c7; color:#b45309;">AL</div>
+                        <div class="team-name">Aisha Larson</div>
+                        <div class="team-role">Campaign Manager</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:#f3e8ff; color:#7e22ce;">DP</div>
+                        <div class="team-name">David Patel</div>
+                        <div class="team-role">Field Coordinator</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Gallery & Volunteers -->
+            <div class="two-col-grid">
+                <div class="dash-section" id="media">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">Media Gallery</h2>
+                        <button class="btn btn-sm btn-outline" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Upload Media</button>
+                    </div>
+                    <div class="media-grid">
+                        <div class="media-item">
+                            <img src="images/disaster-relief.jpg" alt="Gallery image" onerror="this.style.display='none'; this.parentNode.innerHTML='📸';">
+                        </div>
+                        <div class="media-item">
+                            <img src="images/education-children.jpg" alt="Gallery image" onerror="this.style.display='none'; this.parentNode.innerHTML='📸';">
+                        </div>
+                        <div class="media-item" style="border-style:dashed;">
+                            <span style="font-size:1.5rem;">+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-section" id="volunteers">
+                    <div class="dash-section-header">
+                        <h2 class="dash-section-title">Volunteer Management</h2>
+                        <button class="btn btn-sm btn-outline" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Manage</button>
+                    </div>
+                    <p style="color:#475569; font-size:0.875rem; margin-bottom:1rem;">You have <strong>45</strong> active volunteers across 3 campaigns.</p>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                            <span style="font-weight:600; font-size:0.9rem; color:#0f172a;">Recent Signups</span>
+                            <span style="color:#2962FF; font-size:0.8rem; cursor:pointer;">View All</span>
+                        </div>
+                        <div style="font-size:0.85rem; color:#475569; line-height:1.8;">
+                            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:#10b981;">•</span> John D. (Clean Water)</div>
+                            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:#10b981;">•</span> Maria S. (Medical)</div>
+                            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:#10b981;">•</span> Ahmed K. (Medical)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Reports -->
+            <div class="dash-section" id="impact">
+                <div class="dash-section-header">
+                    <h2 class="dash-section-title">Impact Reports</h2>
+                    <button class="btn btn-sm btn-primary" style="border-radius:8px;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">Generate Report</button>
+                </div>
+                <div class="report-scroller">
+                    <div class="report-card">
+                        <h3 style="font-size:1rem; font-weight:600; color:#0f172a; margin-bottom:0.25rem;">Q2 2026 Impact</h3>
+                        <p style="font-size:0.75rem; color:#64748b; margin-bottom:1rem;">Published Jul 1, 2026</p>
+                        <button class="btn btn-outline" style="width:100%; padding:0.5rem; font-size:0.8rem;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">View PDF Document</button>
+                    </div>
+                    <div class="report-card">
+                        <h3 style="font-size:1rem; font-weight:600; color:#0f172a; margin-bottom:0.25rem;">Q1 2026 Impact</h3>
+                        <p style="font-size:0.75rem; color:#64748b; margin-bottom:1rem;">Published Apr 2, 2026</p>
+                        <button class="btn btn-outline" style="width:100%; padding:0.5rem; font-size:0.8rem;" onclick="if(typeof showToast === 'function') showToast('Feature coming soon!', 'info')">View PDF Document</button>
+                    </div>
+                    <div class="report-card" style="border-style:dashed; background:#f8fafc; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                        <span style="color:#2962FF; font-weight:500; display:flex; align-items:center; gap:0.5rem;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            New Report
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== Mobile Bottom Tab Bar ===== -->
+    <div class="mobile-tab-bar">
+        <div class="mobile-tab-bar-inner">
+            <a href="#overview" class="mobile-tab active" onclick="scrollToSection(event,'overview')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Overview
+            </a>
+            <a href="#campaigns" class="mobile-tab" onclick="scrollToSection(event,'campaigns')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M2 15h10"/><path d="M9 18l3-3-3-3"/></svg>
+                Campaigns
+            </a>
+            <a href="#treasury" class="mobile-tab" onclick="scrollToSection(event,'treasury')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Treasury
+            </a>
+            <a href="#analytics" class="mobile-tab" onclick="scrollToSection(event,'analytics')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Analytics
+            </a>
+            <a href="#expenses" class="mobile-tab" onclick="scrollToSection(event,'expenses')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Expenses
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== Wallet Connect Modal ===== -->
+    <div class="modal-overlay" id="walletModal">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <div>
+                    <h3 style="font-size:1.1rem; font-weight:700; color:#0f172a;">Connect Wallet</h3>
+                    <p style="font-size:0.8rem; color:#64748b;">Choose your wallet provider</p>
+                </div>
+                <button onclick="closeWalletModal()" style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; background:#f8fafc; border:1px solid #e2e8f0; color:#475569; transition:all 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-box-body">
+                <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:0.85rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.65rem;">
+                    <span class="network-dot"></span>
+                    <div>
+                        <div style="font-size:0.85rem; font-weight:600; color:#0f172a;">ARC Testnet</div>
+                        <div style="font-size:0.7rem; color:#64748b;">Chain ID: 5042002 · rpc.testnet.arc.io</div>
+                    </div>
+                </div>
+
+                <div class="wallet-grid">
+                    <button class="wallet-option" onclick="connectWallet('metamask')">
+                        <div class="wallet-option-icon" style="background:#F6851B15;">🦊</div>
+                        <div>
+                            <div class="wallet-option-name">MetaMask</div>
+                            <div class="wallet-option-desc">Popular</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('phantom')">
+                        <div class="wallet-option-icon" style="background:#AB9FF215;">👻</div>
+                        <div>
+                            <div class="wallet-option-name">Phantom</div>
+                            <div class="wallet-option-desc">Multi-chain</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('rabby')">
+                        <div class="wallet-option-icon" style="background:#7C7AF015;">🐰</div>
+                        <div>
+                            <div class="wallet-option-name">Rabby</div>
+                            <div class="wallet-option-desc">Security First</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('coinbase')">
+                        <div class="wallet-option-icon" style="background:#0052FF15;">🔵</div>
+                        <div>
+                            <div class="wallet-option-name">Coinbase</div>
+                            <div class="wallet-option-desc">Easy Setup</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('walletconnect')">
+                        <div class="wallet-option-icon" style="background:#3B99FC15;">🔗</div>
+                        <div>
+                            <div class="wallet-option-name">WalletConnect</div>
+                            <div class="wallet-option-desc">QR Scan</div>
+                        </div>
+                    </button>
+                    <button class="wallet-option" onclick="connectWallet('trust')">
+                        <div class="wallet-option-icon" style="background:#3375BB15;">🛡️</div>
+                        <div>
+                            <div class="wallet-option-name">Trust Wallet</div>
+                            <div class="wallet-option-desc">Mobile</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" style="position:fixed; bottom:80px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+        // ======= ARC Network Configuration =======
+        const ARC_TESTNET = {
+            chainId: '0x4CF3D2',
+            chainName: 'Arc Testnet',
+            nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 },
+            rpcUrls: ['https://rpc.testnet.arc.io'],
+            blockExplorerUrls: ['https://testnet.arcscan.app']
+        };
+
+        let walletConnected = false;
+        let currentAccount = null;
+      localStorage.removeItem('unitePay_wallet');
+
+        // ======= Wallet Modal =======
+        function openWalletModal() {
+            document.getElementById('walletModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeWalletModal() {
+            document.getElementById('walletModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('walletModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWalletModal();
+        });
+
+        async function connectWallet(provider) {
+            try {
+                let ethereum = window.ethereum;
+                if (provider === 'metamask' && ethereum && ethereum.providers) {
+                    ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum;
+                }
+                if (!ethereum) {
+                    showToast('No wallet detected. Please install a browser wallet extension.', 'warning');
+                    return;
+                }
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                if (accounts.length > 0) {
+                    currentAccount = accounts[0];
+          localStorage.setItem('unitePay_wallet', currentAccount);
+                    walletConnected = true;
+                    // Switch to ARC Testnet
+                    try {
+                        await ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: ARC_TESTNET.chainId }]
+                        });
+                    } catch (switchError) {
+                        if (switchError.code === 4902) {
+                            await ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [ARC_TESTNET]
+                            });
+                        }
+                    }
+                    updateWalletUI();
+                    closeWalletModal();
+                    showToast('Wallet connected successfully!', 'success');
+                }
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                showToast('Failed to connect wallet. Please try again.', 'error');
+            }
+        }
+
+        function updateWalletUI() {
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn && walletConnected && currentAccount) {
+                const short = currentAccount.slice(0, 6) + '...' + currentAccount.slice(-4);
+                btn.innerHTML = `<span class="network-dot" style="width:6px;height:6px;"></span> ${short}`;
+                btn.style.background = '#0f172a';
+                btn.onclick = () => { if(confirm("Disconnect wallet?")) disconnectWallet(); };
+                // Update welcome card wallet pill
+                const pill = document.querySelector('.wallet-pill');
+                if (pill) pill.textContent = short;
+            }
+        }
+
+        function disconnectWallet() {
+            walletConnected = false;
+            currentAccount = null;
+      localStorage.removeItem('unitePay_wallet');
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn) {
+                btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> Connect Wallet`;
+                btn.style.background = '';
+                btn.onclick = openWalletModal;
+            }
+            const pill = document.querySelector('.wallet-pill');
+            if (pill) pill.textContent = '0x7a3b...4f2e';
+            showToast('Wallet disconnected.', 'info');
+        }
+
+        // ======= Toast Notifications =======
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = { success: '#10b981', error: '#ef4444', warning: '#f59e0b', info: '#2962FF' };
+            const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+            toast.style.cssText = `background:#fff; padding:12px 18px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); border-left:4px solid ${colors[type] || colors.info}; display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#334155; animation:modalIn 0.3s ease; min-width:280px;`;
+            toast.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:${colors[type]}15;color:${colors[type]};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">${icons[type]}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ======= Mobile Menu =======
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobileMenuBtn');
+            const nav = document.getElementById('mobileNav');
+            btn.classList.toggle('active');
+            nav.classList.toggle('active');
+            document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : '';
+        }
+
+        // ======= Navbar Scroll Effect =======
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+        });
+
+        // ======= Sidebar Scroll Spy & Smooth Scroll =======
+        const allSidebarLinks = document.querySelectorAll('.dash-sidebar .sidebar-link');
+        const sectionIds = ['overview','campaigns','treasury','analytics','expenses','withdrawals','impact','team','media','volunteers'];
+
+        allSidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').slice(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        function updateActiveSection() {
+            let current = 'overview';
+            sectionIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top <= 120) {
+                        current = id;
+                    }
+                }
+            });
+            allSidebarLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+            document.querySelectorAll('.mobile-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('href') === '#' + current);
+            });
+        }
+        window.addEventListener('scroll', updateActiveSection);
+
+        function scrollToSection(e, id) {
+            e.preventDefault();
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+
+    <!-- Web3 Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/web3.js"></script>
+    <script>
+        // Initialize Web3 automatically if wallet is already connected
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.ethereum) {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    await window.UnitePayWeb3.initWeb3();
+                }
+            }
+        });
+    </script>
+
+
+    <!-- Modals -->
+    <div id="createCampaignModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div class="modal-content" style="background:white; padding:2rem; border-radius:16px; width:90%; max-width:500px;">
+            <h3 style="margin-bottom:1rem;">Create New Campaign</h3>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Campaign Title</label>
+                <input type="text" id="campaignTitle" class="form-input" placeholder="e.g. Clean Water Initiative" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Goal (USDC)</label>
+                <input type="number" id="campaignGoal" class="form-input" placeholder="50000" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Duration (Days)</label>
+                <input type="number" id="campaignDuration" class="form-input" value="30" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeModal('createCampaignModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitCampaign()">Create on ARC</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProfileModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div class="modal-content" style="background:white; padding:2rem; border-radius:16px; width:90%; max-width:500px;">
+            <h3 style="margin-bottom:1rem;">Edit Profile</h3>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Organization Name</label>
+                <input type="text" class="form-input" value="Global Health Corps" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Description</label>
+                <textarea class="form-input" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px; min-height:80px;">Providing medical aid globally.</textarea>
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeModal('editProfileModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        async function submitCampaign() {
+            const title = document.getElementById('campaignTitle').value;
+            const goal = document.getElementById('campaignGoal').value;
+            const duration = document.getElementById('campaignDuration').value;
+            
+            if(!title || !goal || !duration) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+            
+            if(window.UnitePayWeb3 && window.UnitePayWeb3.createCampaign) {
+                closeModal('createCampaignModal');
+                await window.UnitePayWeb3.createCampaign(title, goal, duration);
+            } else {
+                showToast('Web3 not initialized. Connect wallet first.', 'error');
+            }
+        }
+        
+        function saveProfile() {
+            closeModal('editProfileModal');
+            showToast('Profile updated successfully!', 'success');
+        }
+    </script>
+
+
+    <!-- Modals -->
+    <div id="createCampaignModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div class="modal-content" style="background:white; padding:2rem; border-radius:16px; width:90%; max-width:500px;">
+            <h3 style="margin-bottom:1rem;">Create New Campaign</h3>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Campaign Title</label>
+                <input type="text" id="campaignTitle" class="form-input" placeholder="e.g. Clean Water Initiative" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Goal (USDC)</label>
+                <input type="number" id="campaignGoal" class="form-input" placeholder="50000" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Duration (Days)</label>
+                <input type="number" id="campaignDuration" class="form-input" value="30" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeModal('createCampaignModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitCampaign()">Create on ARC</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProfileModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div class="modal-content" style="background:white; padding:2rem; border-radius:16px; width:90%; max-width:500px;">
+            <h3 style="margin-bottom:1rem;">Edit Profile</h3>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Organization Name</label>
+                <input type="text" class="form-input" value="Global Health Corps" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px;">
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Description</label>
+                <textarea class="form-input" style="width:100%; padding:0.75rem; border:1px solid #ccc; border-radius:8px; min-height:80px;">Providing medical aid globally.</textarea>
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeModal('editProfileModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        async function submitCampaign() {
+            const title = document.getElementById('campaignTitle').value;
+            const goal = document.getElementById('campaignGoal').value;
+            const duration = document.getElementById('campaignDuration').value;
+            
+            if(!title || !goal || !duration) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+            
+            if(window.UnitePayWeb3 && window.UnitePayWeb3.createCampaign) {
+                closeModal('createCampaignModal');
+                await window.UnitePayWeb3.createCampaign(title, goal, duration);
+            } else {
+                showToast('Web3 not initialized. Connect wallet first.', 'error');
+            }
+        }
+        
+        function saveProfile() {
+            closeModal('editProfileModal');
+            showToast('Profile updated successfully!', 'success');
+        }
+    </script>
+
+</body>
+</html>

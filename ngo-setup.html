@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Setup - UnitePay</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16' fill='%232962FF'/%3E%3Cpath d='M18 8c-2 0-3.5 1-4.5 2.5S12 13 12 15c0 3 2 5.5 6 8.5 4-3 6-5.5 6-8.5 0-2-0.5-3-1.5-4.5S20 8 18 8z' fill='white'/%3E%3C/svg%3E">
+    <style>
+        body { background: #f8f9fa; }
+        .setup-container {
+            max-width: 800px;
+            margin: 48px auto;
+            padding: 0 24px;
+        }
+        
+        .setup-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+            overflow: hidden;
+            border: 1px solid #eaeaea;
+        }
+
+        .setup-tabs {
+            display: flex;
+            border-bottom: 1px solid #eaeaea;
+            background: #fafafa;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover { color: #0f172a; }
+        
+        .tab-btn.active {
+            color: #2962FF;
+            border-bottom-color: #2962FF;
+            background: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 32px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group { margin-bottom: 24px; }
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            outline: none;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            border-color: #2962FF;
+            box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.1);
+        }
+
+        .form-textarea { resize: vertical; min-height: 120px; }
+
+        .submit-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #eaeaea;
+        }
+
+    </style>
+</head>
+<body>
+    
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="16" fill="#2962FF"/>
+                    <path d="M18 8C15.5 8 13.5 9.5 12.5 11.5C11.5 13.5 11 15 11.5 17C12 19 14 22 18 25C22 22 24 19 24.5 17C25 15 24.5 13.5 23.5 11.5C22.5 9.5 20.5 8 18 8Z" fill="white"/>
+                </svg>
+                <span>UnitePay</span>
+                <span class="arc-badge">Built on ARC</span>
+            </a>
+            <div class="nav-links" style="gap: 12px;">
+                <a href="index.html">Home</a>
+                <a href="explore.html">Explore</a>
+                <a href="transparency.html">Transparency</a>
+                <a href="about.html">About</a>
+                <a href="testnet.html">Testnet</a>
+                <a href="donor-dashboard.html">Donor</a>
+                <a href="ngo-dashboard.html">NGO</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-wallet-btn" id="connectWalletBtn" onclick="openWalletModal()">Connect Wallet</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+        <a href="explore.html" class="mobile-nav-link">🔍 Explore</a>
+        <a href="transparency.html" class="mobile-nav-link">🔗 Transparency</a>
+        <a href="about.html" class="mobile-nav-link">ℹ️ About Us</a>
+        <a href="testnet.html" class="mobile-nav-link">🧪 Testnet Lab</a>
+        <a href="donor-dashboard.html" class="mobile-nav-link">💖 Donor Dashboard</a>
+        <a href="ngo-dashboard.html" class="mobile-nav-link">🏢 NGO Dashboard</a>
+        <div style="padding: 24px 0;"></div>
+    </div>
+
+    <div class="setup-container">
+        <div class="setup-card">
+            
+            <div class="setup-tabs">
+                <button class="tab-btn active" id="btn-profile" onclick="switchTab('profile')">1. Organization Profile</button>
+                <button class="tab-btn" id="btn-campaign" onclick="switchTab('campaign')">2. Campaign Setup</button>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="tab-content active" id="tab-profile">
+                <h2 style="margin-bottom: 24px;">Edit Organization Profile</h2>
+                <form id="profileForm" onsubmit="saveProfile(event)">
+                    <div class="form-group">
+                        <label class="form-label">Organization Name</label>
+                        <input type="text" class="form-input" id="orgName" placeholder="e.g. Global Clean Water Initiative" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Registration / Tax ID</label>
+                        <input type="text" class="form-input" id="orgTaxId" placeholder="For verification purposes">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Logo URL</label>
+                        <input type="url" class="form-input" id="orgLogo" placeholder="https://...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Primary Category</label>
+                        <select class="form-select" id="orgCategory">
+                            <option>Education</option>
+                            <option>Medical Health</option>
+                            <option>Environment</option>
+                            <option>Disaster Relief</option>
+                            <option>Human Rights</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Mission Statement</label>
+                        <textarea class="form-textarea" id="orgMission" placeholder="Describe your organization's mission..." required></textarea>
+                    </div>
+
+                    <div class="submit-bar">
+                        <a href="ngo-dashboard.html" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Campaign Form -->
+            <div class="tab-content" id="tab-campaign">
+                <h2 style="margin-bottom: 24px;">Launch New Campaign</h2>
+                <form id="campaignForm" onsubmit="createCampaign(event)">
+                    <div class="form-group">
+                        <label class="form-label">Campaign Title</label>
+                        <input type="text" class="form-input" id="campTitle" placeholder="e.g. Solar Panels for Rural Schools" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Goal Amount (USDC)</label>
+                            <input type="number" class="form-input" id="campGoal" placeholder="50000" min="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duration (Days)</label>
+                            <input type="number" class="form-input" id="campDuration" placeholder="30" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cover Image URL</label>
+                        <input type="url" class="form-input" id="campImage" placeholder="https://..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Campaign Story & Details</label>
+                        <textarea class="form-textarea" id="campDesc" placeholder="Why are you raising funds? How will they be used?..." required></textarea>
+                    </div>
+
+                    <div class="submit-bar">
+                        <a href="ngo-dashboard.html" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Create on Blockchain</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Web3 Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/web3.js"></script>
+    
+    <script>
+        
+        let walletConnected = false;
+        let currentAccount = null;
+
+        function updateWalletUI() {
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn && walletConnected && currentAccount) {
+                const short = currentAccount.slice(0, 6) + '...' + currentAccount.slice(-4);
+                btn.innerHTML = `<span style="width:6px;height:6px;background:#10B981;display:inline-block;border-radius:50%;margin-right:8px;"></span> ${short}`;
+                btn.style.background = '#0f172a';
+                btn.onclick = () => { if(confirm("Disconnect wallet?")) disconnectWallet(); };
+            }
+        }
+
+        function disconnectWallet() {
+            walletConnected = false;
+            currentAccount = null;
+            localStorage.removeItem('unitePay_wallet');
+            const btn = document.getElementById('connectWalletBtn');
+            if (btn) {
+                btn.innerHTML = `Connect Wallet`;
+                btn.style.background = '';
+                btn.onclick = connectWalletAction;
+            }
+        }
+
+        async function connectWalletAction() {
+            if(window.UnitePayWeb3) {
+                const success = await window.UnitePayWeb3.initWeb3();
+                if(success) {
+                    const provider = new ethers.BrowserProvider(window.ethereum);
+                    const signer = await provider.getSigner();
+                    currentAccount = await signer.getAddress();
+                    walletConnected = true;
+                    localStorage.setItem('unitePay_wallet', currentAccount);
+                    updateWalletUI();
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedWallet = localStorage.getItem('unitePay_wallet');
+            if (savedWallet) {
+                walletConnected = true;
+                currentAccount = savedWallet;
+                updateWalletUI();
+                if(window.UnitePayWeb3) window.UnitePayWeb3.initWeb3();
+            } else {
+                const btn = document.getElementById('connectWalletBtn');
+                if(btn) btn.onclick = connectWalletAction;
+            }
+        });
+
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobileMenuBtn');
+            const nav = document.getElementById('mobileNav');
+            if(btn) btn.classList.toggle('active');
+            if(nav) nav.classList.toggle('active');
+        }
+
+        // Tab switching logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.getElementById('btn-' + tabId).classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // Auto-switch based on URL param
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if(params.get('tab') === 'campaign') {
+                switchTab('campaign');
+            }
+        });
+
+        // Form Handlers
+        function saveProfile(e) {
+            e.preventDefault();
+            // In a real app this would save to a database.
+            // For the demo we simulate saving and return to dashboard.
+            alert("Profile successfully saved locally!");
+            window.location.href = 'ngo-dashboard.html';
+        }
+
+        async function createCampaign(e) {
+            e.preventDefault();
+            
+            if(!window.UnitePayWeb3 || !window.UnitePayWeb3.walletConnected) {
+                alert("Please connect your wallet first!");
+                await window.UnitePayWeb3.initWeb3();
+                if(!window.UnitePayWeb3.walletConnected) return;
+            }
+
+            const title = document.getElementById('campTitle').value;
+            const goal = document.getElementById('campGoal').value;
+            const duration = document.getElementById('campDuration').value;
+            const image = document.getElementById('campImage').value;
+            const desc = document.getElementById('campDesc').value;
+
+            try {
+                // Call actual smart contract function!
+                await window.UnitePayWeb3.createCampaign(title, goal, duration);
+                
+                // Save to local storage for the Explore page to display dynamically
+                const campaigns = JSON.parse(localStorage.getItem('unitePay_campaigns') || '[]');
+                
+                // Calculate random address for demo and formatting
+                const newCampaign = {
+                    title: title,
+                    goal: "$" + parseInt(goal).toLocaleString(),
+                    raised: "$0",
+                    progress: 0,
+                    image: image,
+                    desc: desc,
+                    org: "Verified NGO",
+                    daysLeft: duration,
+                    donors: 0
+                };
+                
+                campaigns.push(newCampaign);
+                localStorage.setItem('unitePay_campaigns', JSON.stringify(campaigns));
+
+                alert("Campaign successfully created on the ARC blockchain!");
+                window.location.href = 'explore.html'; // Redirect to explore page!
+            } catch (err) {
+                console.error(err);
+                if(err.message !== "User cancelled") {
+                    alert("Error creating campaign. See console.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
